@@ -19,6 +19,12 @@ Mein Studien-Dashboard für **Internationale Betriebswirtschaft (B.A.) an der Ho
 
 Oben wählst du das Semester (1–7). Alles richtet sich danach.
 
+## Klausurtrainer Intercultural Management
+
+Multiple-Choice-Quiz mit allen Übungsfragen aus Vorlesung 1–6. Falsche Antworten kommen so lange wieder, bis sie 3× hintereinander richtig sind. Der Fortschritt bleibt im Browser gespeichert.
+
+**Quiz öffnen:** https://kiyo0711.github.io/ibw-studium/klausurtrainer/
+
 ## Wo liegen meine Daten?
 
 Im Browser auf deinem Gerät, nicht in diesem Repository.
