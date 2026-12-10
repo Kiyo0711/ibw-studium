@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="IM Trainer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%232340d8%27/%3E%3Crect x=%2714%27 y=%2714%27 width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23ffe14d%27/%3E%3Crect x=%2734%27 y=%2714%27 width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23ffe14d%27/%3E%3Crect x=%2714%27 y=%2734%27 width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23ffe14d%27/%3E%3Crect x=%2734%27 y=%2734%27 width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23ff6b55%27/%3E%3C/svg%3E">
 <title>IM Klausurtrainer</title>
-<meta name="claude:search" content="Interaktiver Multiple-Choice-Trainer zur Klausurvorbereitung in Intercultural Management mit allen Übungsfragen aus sechs Vorlesungen und den Midterm-Zusatzfragen. Falsch beantwortete Fragen kommen so lange wieder, bis sie dreimal hintereinander richtig sind. Eine Kachelübersicht zeigt pro Frage den Lernstand; Fortschritt bleibt zwischen Besuchen erhalten. Ähnlich einer Lernkartei bzw. Leitner-Box.">
+<meta name="claude:search" content="Interaktiver Multiple-Choice-Trainer zur Klausurvorbereitung in Intercultural Management mit allen Übungsfragen aus sechs Vorlesungen und den Midterm-Zusatzfragen. Falsch beantwortete Fragen kommen so lange wieder, bis sie dreimal hintereinander richtig sind. Unsichere Fragen lassen sich auf eine Merkliste setzen und dort mit Lösung nachlesen oder gezielt üben. Eine Kachelübersicht zeigt pro Frage den Lernstand; Fortschritt bleibt zwischen Besuchen erhalten. Ähnlich einer Lernkartei bzw. Leitner-Box.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -55,6 +55,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .t.l{background:var(--hl)}
 .t.p0{background:#ff6b55}.t.p1{background:#ff9f5a}.t.p2{background:#ffc98a}
 .t.cur{outline:2px solid #fff;outline-offset:1px}
+.t.sv{box-shadow:inset 0 0 0 2px #fff}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;opacity:.92}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 @media(max-width:600px){.t{width:12px;height:12px}.grow{grid-template-columns:3.6em minmax(0,1fr);gap:8px}}
@@ -71,6 +72,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
       <span><i style="background:#ff6b55"></i>falsch, 0/3</span>
       <span><i style="background:#ff9f5a"></i>1/3 richtig</span>
       <span><i style="background:#ffc98a"></i>2/3 richtig</span>
+      <span><i style="background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 2px #fff"></i>auf der Merkliste</span>
     </div>
   </div>
 </header>
@@ -95,6 +97,21 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .resume{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:12px;background:var(--hl);color:var(--hlink);margin-bottom:24px}
 .resume p{margin:0;font-weight:600}
 @media(max-width:760px){.setup{grid-template-columns:minmax(0,1fr)}}
+.svsec{margin-top:clamp(32px,5vw,56px);padding-top:clamp(24px,4vw,40px);border-top:1px solid var(--line)}
+.svhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.svhead h2{font-size:24px}
+.svhead h2 span{color:var(--mut);font-weight:500}
+.svg{font-size:14px;font-weight:700;color:var(--band);margin:20px 0 8px}
+.sv{border:1.5px solid var(--line);border-radius:10px;margin:0 0 8px;background:var(--bg)}
+.sv[open]{border-color:var(--band)}
+.sv summary{cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;font-weight:600;list-style-position:inside}
+.sv summary small{color:var(--mut);font-weight:700;white-space:nowrap}
+.svb{padding:0 16px 14px}
+.svb ol{list-style:none;padding:0;margin:4px 0 12px;display:grid;gap:6px}
+.svb li{padding:8px 12px;border-radius:8px;background:var(--panel)}
+.svb li.ok{background:color-mix(in srgb,var(--hl) 75%,transparent);color:#12131a;font-weight:600}
+.svb .why{margin-bottom:12px}
+.empty{color:var(--mut);padding:16px;border:1.5px dashed var(--line);border-radius:10px;margin-top:12px}
 </style>
 <main id="home" class="band">
   <div class="wrap">
@@ -117,11 +134,20 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
         <div class="go">
           <button class="btn pri" id="start">Runde starten</button>
           <button class="btn" id="reset">Fortschritt zurücksetzen</button>
-          <button class="btn" id="resetYes" hidden style="border-color:var(--bad);color:var(--bad)">Ja, alles löschen</button>
+          <button class="btn" id="resetYes" hidden style="border-color:var(--bad);color:var(--bad)">Ja, Fortschritt löschen</button>
         </div>
         <p class="note" id="saveNote">Dein Fortschritt wird in diesem Browser gespeichert, sodass du jederzeit weitermachen kannst.</p>
+        <p class="note" id="resetNote" hidden>Lernstand und laufende Runde werden gelöscht. Deine Merkliste bleibt erhalten.</p>
       </section>
     </div>
+    <section class="svsec" id="merkliste">
+      <div class="svhead">
+        <h2>Merkliste <span id="svCount"></span></h2>
+        <button class="btn pri" id="svPractice">Merkliste üben</button>
+      </div>
+      <p class="note">Merke dir Fragen, bei denen du unsicher bist, mit dem Lesezeichen oben rechts an jeder Frage (oder Taste M). Hier kannst du sie mit Lösung und Erklärung nachlesen. Die Merkliste bleibt auch beim Zurücksetzen des Fortschritts erhalten.</p>
+      <div id="svList"></div>
+    </section>
   </div>
 </main>
 
@@ -133,6 +159,10 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .meter i{display:block;height:100%;background:var(--band);transition:width .3s}
 .qcount{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
 .tag{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:var(--band);margin-bottom:10px}
+.qhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.mark{display:inline-flex;gap:6px;align-items:center;flex:none;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;--bmf:transparent;margin-top:-8px}
+.mark:hover{border-color:var(--band)}
+.mark[aria-pressed=true]{border-color:var(--band);color:var(--band);--bmf:var(--hl)}
 .rep{background:var(--hl);color:var(--hlink);border-radius:6px;padding:2px 8px;font-weight:700}
 .qtext{font-size:clamp(20px,2.6vw,25px);font-weight:700;line-height:1.3;margin:0 0 10px;letter-spacing:-.01em}
 .qx{margin:0 0 14px;padding:12px 16px;background:var(--panel);border-radius:10px;list-style:none}
@@ -167,7 +197,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
     <span class="qcount" id="qcount"></span>
   </div></div>
   <section class="band"><div class="quiz">
-    <div class="tag"><span id="qtag"></span><span class="rep" id="qrep" hidden></span></div>
+    <div class="qhead"><div class="tag"><span id="qtag"></span><span class="rep" id="qrep" hidden></span></div><button class="mark" id="mark" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" fill="var(--bmf)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="markTxt">Merken</span></button></div>
     <p class="qtext" id="qtext"></p>
     <ul class="qx" id="qx" hidden></ul>
     <div class="opts" id="opts"></div>
@@ -177,7 +207,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
       <div class="why" id="why"></div>
     </div>
     <div class="qnav">
-      <span class="hint" id="hint">Tasten 1–4 oder A–D zum Antworten</span>
+      <span class="hint" id="hint">Tasten 1–4 oder A–D zum Antworten · M zum Merken</span>
       <button class="btn pri" id="next" hidden>Weiter (Enter)</button>
     </div>
   </div></section>
@@ -222,11 +252,12 @@ const MODES=[
  {k:'all',t:'Alle Fragen',d:'Jede Frage einmal, Fehler kommen wieder bis 3× richtig.'},
  {k:'open',t:'Offene Fehler',d:'Fragen, die noch nicht 3× hintereinander richtig waren.'},
  {k:'new',t:'Neue Fragen',d:'Nur Fragen, die du noch nie beantwortet hast.'},
- {k:'hard',t:'Schwachstellen',d:'Alle Fragen, die du jemals falsch hattest.'}];
+ {k:'hard',t:'Schwachstellen',d:'Alle Fragen, die du jemals falsch hattest.'},
+ {k:'saved',t:'Merkliste',d:'Deine gemerkten Fragen, aus allen Vorlesungen.'}];
 const KEY='im-klausurtrainer-v1', NEED=3;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let Q=[],BY={},P={v:1,t:0,q:{},sel:LECS.map(l=>l.k),mode:'all',ses:null};
+let Q=[],BY={},P={v:1,t:0,q:{},sel:LECS.map(l=>l.k),mode:'all',ses:null,saved:{}};
 let answered=false,dbRef=null,saving=false,again=false,timer=null;
 
 function st(id){return P.q[id]||(P.q[id]={s:0,p:false,w:0,c:0,seen:false})}
@@ -240,7 +271,7 @@ async function pushDb(){if(!dbRef)return;if(saving){again=true;return}saving=tru
  try{await dbRef.set(JSON.parse(JSON.stringify(P)))}catch(e){}
  saving=false;if(again){again=false;pushDb()}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.q)P=Object.assign(P,o)}}catch(e){}addNew()}
-function addNew(){const known=P.known||OLD;LECS.forEach(l=>{if(!known.includes(l.k)&&!P.sel.includes(l.k))P.sel.push(l.k)});P.known=LECS.map(l=>l.k)}
+function addNew(){if(!P.saved||typeof P.saved!=='object')P.saved={};const known=P.known||OLD;LECS.forEach(l=>{if(!known.includes(l.k)&&!P.sel.includes(l.k))P.sel.push(l.k)});P.known=LECS.map(l=>l.k)}
 async function connectDb(){
  try{const c=window.claude;if(!c||!c.use)return;
   const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;
@@ -253,14 +284,14 @@ async function connectDb(){
  }catch(e){}
 }
 
-function pool(mode,sel){return Q.filter(q=>sel.includes(q.l)).filter(q=>{const s=P.q[q.id];
+function pool(mode,sel){if(mode==='saved')return Q.filter(q=>P.saved[q.id]).map(q=>q.id);return Q.filter(q=>sel.includes(q.l)).filter(q=>{const s=P.q[q.id];
  if(mode==='open')return s&&s.p; if(mode==='new')return!s||!s.seen; if(mode==='hard')return s&&s.w>0; return true}).map(q=>q.id)}
 
 function renderHome(){
  const ids=Q.map(q=>q.id),seen=ids.filter(i=>P.q[i]&&P.q[i].seen).length,
   learned=ids.filter(i=>lcState(i)==='l').length,open=ids.filter(i=>P.q[i]&&P.q[i].p).length;
  $('stats').innerHTML=[[learned+' / '+Q.length,'sitzen'],[open,'offene Fehler'],[Q.length-seen,'noch nie beantwortet']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
- $('grid').innerHTML=LECS.map(l=>`<div class="grow"><span>${l.s}</span><div class="tiles">${Q.filter(q=>q.l===l.k).map(q=>`<i class="t ${lcState(q.id)}" title="${l.s} · Frage ${q.n}"></i>`).join('')}</div></div>`).join('');
+ $('grid').innerHTML=LECS.map(l=>`<div class="grow"><span>${l.s}</span><div class="tiles">${Q.filter(q=>q.l===l.k).map(q=>`<i class="t ${lcState(q.id)}${P.saved[q.id]?' sv':''}" title="${l.s} · Frage ${q.n}${P.saved[q.id]?' · gemerkt':''}"></i>`).join('')}</div></div>`).join('');
  $('lecs').innerHTML=LECS.map(l=>{const qs=Q.filter(q=>q.l===l.k),ok=qs.filter(q=>lcState(q.id)==='l').length;
   return`<label class="lec"><input type="checkbox" value="${l.k}" ${P.sel.includes(l.k)?'checked':''}><span><b>${l.s}</b> · ${esc(l.t)}</span><small>${ok}/${qs.length}</small></label>`}).join('');
  $('modes').innerHTML=MODES.map(m=>{const n=pool(m.k,P.sel).length;
@@ -268,10 +299,22 @@ function renderHome(){
  if(!pool(P.mode,P.sel).length&&P.mode!=='all'){P.mode='all';return renderHome()}
  $('start').disabled=!pool(P.mode,P.sel).length;
  const s=P.ses;$('resume').hidden=!s;
+ renderSaved();
  if(s){const left=new Set(s.queue.concat(s.cur?[s.cur]:[])).size;$('resumeTxt').textContent=`Laufende Runde: noch ${left} von ${s.total} Fragen offen.`;
   $('start').textContent='Neue Runde starten'}else $('start').textContent='Runde starten';
 }
 
+function markBtn(id){const on=!!P.saved[id];$('mark').setAttribute('aria-pressed',on);$('markTxt').textContent=on?'Gemerkt':'Merken'}
+function toggleMark(){const s=P.ses;const id=s&&(s.cur||s.last);if(!id)return;if(P.saved[id])delete P.saved[id];else P.saved[id]=Date.now();save();markBtn(id)}
+function renderSaved(){
+ const ids=Q.filter(q=>P.saved[q.id]).map(q=>q.id);
+ $('svCount').textContent=ids.length?`(${ids.length})`:'';
+ $('svPractice').disabled=!ids.length;
+ if(!ids.length){$('svList').innerHTML='<p class="empty">Noch keine Fragen gemerkt. Tippe während einer Runde auf „Merken“, wenn du dir bei einer Frage unsicher bist.</p>';return}
+ $('svList').innerHTML=LECS.map(l=>{const li=ids.filter(i=>BY[i].l===l.k);if(!li.length)return'';
+  return`<p class="svg">${l.s} · ${esc(l.t)}</p>`+li.map(i=>{const q=BY[i];
+   return`<details class="sv"><summary><small>${l.s}·${q.n}</small><span>${esc(q.q)}</span></summary><div class="svb">${q.x.length?`<ul class="qx">${q.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<ol>${q.o.map((o,k)=>`<li class="${k===q.a?'ok':''}"><b>${'ABCDE'[k]}</b> ${esc(o)}</li>`).join('')}</ol><div class="why">${q.w.map(w=>`<p>${esc(w)}</p>`).join('')}</div><button class="btn" data-rm="${esc(i)}">Von der Merkliste entfernen</button></div></details>`}).join('')}).join('');
+}
 function startSession(){
  const ids=shuffle(pool(P.mode,P.sel));if(!ids.length)return;
  P.ses={queue:ids,cur:null,total:ids.length,first:{},mode:P.mode};save();showQuiz();
@@ -287,7 +330,7 @@ function showQ(){
  answered=false;const L=LECS.find(l=>l.k===q.l),S=st(q.id);
  $('qtag').textContent=`${L.s} · ${L.t} · Frage ${q.n}`;
  $('qrep').hidden=!S.p;$('qrep').textContent=`Wiederholung ${S.s}/${NEED}`;
- $('qtext').textContent=q.q;
+ $('qtext').textContent=q.q;markBtn(q.id);
  $('qx').hidden=!q.x.length;$('qx').innerHTML=q.x.map(x=>`<li>${esc(x)}</li>`).join('');
  $('opts').innerHTML=q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${'ABCDE'[i]}</span><span>${esc(o)}</span></button>`).join('');
  $('fb').hidden=true;$('next').hidden=true;$('hint').hidden=false;
@@ -303,7 +346,7 @@ function answer(i){
  let msg;
  if(ok){S.c++;if(S.p){S.s++;if(S.s>=NEED){S.p=false;S.s=0;msg='done'}else{reinsert(q.id,rnd(5,9));msg='rep'}}else msg='first'}
  else{S.w++;S.p=true;S.s=0;reinsert(q.id,rnd(3,5));msg='wrong'}
- s.cur=null;save();
+ s.last=q.id;s.cur=null;save();
  document.querySelectorAll('.opt').forEach(b=>{const j=+b.dataset.i;b.disabled=true;
   if(j===q.a)b.classList.add('ok');else if(j===i)b.classList.add('no');else b.classList.add('dim')});
  const v=$('verdict');
@@ -338,14 +381,18 @@ $('allOff').onclick=()=>{P.sel=[];save();renderHome()};
 $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b||b.disabled)return;P.mode=b.dataset.m;save();renderHome()});
 $('start').onclick=startSession;
 $('resumeBtn').onclick=showQuiz;
-$('reset').onclick=()=>{$('resetYes').hidden=!$('resetYes').hidden};
-$('resetYes').onclick=()=>{P={v:1,t:Date.now(),q:{},sel:P.sel,mode:'all',ses:null,known:LECS.map(l=>l.k)};save();$('resetYes').hidden=true;renderHome()};
+$('reset').onclick=()=>{$('resetYes').hidden=!$('resetYes').hidden;$('resetNote').hidden=$('resetYes').hidden};
+$('resetYes').onclick=()=>{P={v:1,t:Date.now(),q:{},sel:P.sel,mode:'all',ses:null,known:LECS.map(l=>l.k),saved:P.saved||{}};save();$('resetYes').hidden=true;$('resetNote').hidden=true;renderHome()};
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.i)});
 $('next').onclick=()=>{showQ();window.scrollTo(0,0)};
 $('quit').onclick=showHome;
+$('mark').onclick=toggleMark;
+$('svPractice').onclick=()=>{P.mode='saved';startSession()};
+$('svList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;delete P.saved[b.dataset.rm];save();renderHome()});
 $('again').onclick=showHome;
 document.addEventListener('keydown',e=>{
  if($('quizv').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='m'||e.key==='M'){e.preventDefault();toggleMark();return}
  const q=P.ses&&BY[P.ses.cur];
  if(!answered&&q){let i='1234'.indexOf(e.key);if(i<0)i='abcd'.indexOf(e.key.toLowerCase());if(i>=0&&i<q.o.length){e.preventDefault();answer(i)}}
  else if(answered&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('next').click()}

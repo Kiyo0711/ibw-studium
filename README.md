@@ -21,7 +21,7 @@ Oben wählst du das Semester (1–7). Alles richtet sich danach.
 
 ## Klausurtrainer Intercultural Management
 
-Multiple-Choice-Quiz mit allen Übungsfragen aus Vorlesung 1–6 und den Midterm-Zusatzfragen. Falsche Antworten kommen so lange wieder, bis sie 3× hintereinander richtig sind. Der Fortschritt bleibt im Browser gespeichert.
+Multiple-Choice-Quiz mit allen Übungsfragen aus Vorlesung 1–6 und den Midterm-Zusatzfragen. Falsche Antworten kommen so lange wieder, bis sie 3× hintereinander richtig sind. Unsichere Fragen lassen sich auf eine Merkliste setzen und dort mit Lösung nachlesen oder gezielt üben; die Merkliste bleibt auch beim Zurücksetzen des Fortschritts erhalten. Der Fortschritt bleibt im Browser gespeichert.
 
 **Quiz öffnen:** https://kiyo0711.github.io/ibw-studium/klausurtrainer/
 
