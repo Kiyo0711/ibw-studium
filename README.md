@@ -29,9 +29,9 @@ Multiple-Choice-Quiz mit allen offiziellen Übungsfragen aus Vorlesung 1–6, de
 
 Lernspiel für den MATLAB-Teil von Mathe 1. Enthält alle Beispiele und Aufgaben aus dem Übungs-LiveScript, die Probeklausur und die drei Klausuren (WiSe 24/25, SoSe 25, WiSe 25/26), die Newton-Funktion und die Formelsammlung. Wo die Übungsdatei keine MATLAB-Lösung hatte (z. B. Aufgaben 1a–1d, 3b, 5, 6, 8, 13, 15, 16), sind Lösungen ergänzt und im Spiel gekennzeichnet.
 
-- **Weltkarte** mit 14 Welten in der Reihenfolge der Vorlesung, jede Welt ein Pfad aus Levels. Das nächste Level wird frei, wenn das vorige geschafft ist.
+- **Begehbare Pixelwelt** aus 14 zusammenhängenden Gebieten in der Reihenfolge der Vorlesung. Du läufst mit Pfeiltasten/WASD oder am Handy mit dem Joystick zu den Übungsplätzen (Terminals) und Stationen (Quiz, Befehle, Rechnen, Training). Vor jedem Tor wartet ein Endboss; erst wenn er besiegt ist, geht es ins nächste Gebiet. Besuchte Gebiete erreichst du per Schnellreise über die Karte.
 - **Level**: Du schreibst das Skript selbst, Zeile für Zeile, mit 5 Herzen. 3 Sterne ohne Fehler.
-- **Bosse**: Die 24 Klausuraufgaben sind Bossgegner (Summen-Golem, Funktions-Hydra, Polynom-Krake, Vektor-Drache, Leontief-Titan, Eigen-Phantom). Jede richtige Zeile ist ein Treffer.
+- **Endbosse**: In den sechs Klausur-Gebieten sind die Klausuraufgaben der Boss, mit je 4 Phasen (eine pro Klausur): Summen-Golem, Funktions-Hydra, Polynom-Krake, Vektor-Drache, Leontief-Titan, Eigen-Phantom. In den anderen Gebieten ist die schwerste Übungsaufgabe der Boss, bei Linearer Optimierung ein Quiz-Kampf. Jede richtige Zeile ist ein Treffer.
 - **Boss-Arena**: eine ganze Klausur in 90 Minuten mit den Punkten aus der Musterlösung.
 - **Tagesquests** mit Truhe, XP, Level, Kombos, Tagesserie, Trophäen, Blitzrunde, Soundeffekte.
 - **Lernzeit-Rechner**: zeigt, wie lange es noch dauert, bis alles sitzt und bis du klausurfit bist.

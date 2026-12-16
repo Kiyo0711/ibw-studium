@@ -263,3 +263,45 @@ dialog::backdrop{background:rgba(8,5,25,.7)}
 
 .gohe{width:84px;height:84px;opacity:.45;filter:grayscale(.6)}
 .gohe svg{width:100%;height:100%}
+
+/* ---------- Begehbare Welt */
+.game{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.game canvas{position:absolute;inset:0;display:block;image-rendering:pixelated}
+.ghud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:10px max(2vw,10px);padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(180deg,rgba(20,15,51,.85),rgba(20,15,51,0));z-index:2}
+.ghud .xp{max-width:260px}
+.ghud .sp{flex:1}
+.gbtn{display:flex;align-items:center;gap:6px;background:rgba(29,22,72,.92);border:2px solid var(--line);border-radius:12px;padding:5px 10px 5px 6px;font:10px var(--pix);color:var(--ink);box-shadow:0 3px 0 #0c0826}
+.gbtn svg{width:26px;height:26px}
+.gbtn:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:560px){.gbtn span{display:none}.gbtn{padding:5px}.ghud .xp small{display:none}}
+.banner{position:absolute;left:50%;top:84px;transform:translateX(-50%);display:grid;justify-items:center;gap:3px;background:rgba(20,15,51,.88);border:2px solid var(--gold);border-radius:16px;padding:10px 20px;opacity:0;pointer-events:none;z-index:2;text-align:center;max-width:90vw}
+.banner .pix{font-size:10px;color:var(--gold)}
+.banner b{font:15px/1.4 var(--pix)}
+.banner small{color:var(--mut);font-size:13px}
+.banner.on{animation:bann 3s forwards}
+@keyframes bann{0%{opacity:0;transform:translate(-50%,-10px)}10%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.prompt{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,15,51,.94);border:2px solid var(--gold);border-radius:14px;padding:9px 14px;font-size:15px;font-weight:700;z-index:2;max-width:min(560px,calc(100vw - 230px));display:flex;gap:8px;align-items:center;line-height:1.3}
+.prompt kbd{font:10px var(--pix);background:var(--gold);color:#2b1d00;border-radius:6px;padding:4px 6px}
+.prompt .stars svg{width:14px;height:14px}
+.joy,.abtn{display:none}
+@media (pointer:coarse){
+  .joy{display:block;position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(20,15,51,.45);border:3px solid rgba(255,255,255,.25);z-index:3;touch-action:none}
+  .joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  .abtn{display:grid;place-items:center;position:absolute;right:26px;bottom:calc(36px + env(safe-area-inset-bottom));width:82px;height:82px;border-radius:50%;border:0;background:rgba(255,79,163,.55);color:#fff;font:20px var(--pix);box-shadow:0 5px 0 rgba(0,0,0,.35);z-index:3}
+  .abtn.hot{background:var(--pink)}
+  .prompt{bottom:calc(160px + env(safe-area-inset-bottom));max-width:calc(100vw - 30px)}
+  .keyshelp{display:none}
+}
+.keyshelp{position:absolute;right:14px;bottom:12px;font-size:12px;color:#fff;opacity:.75;background:rgba(20,15,51,.6);border-radius:8px;padding:4px 8px;z-index:2}
+.travel{position:fixed;inset:0;z-index:35;background:rgba(8,5,25,.78);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.tbox{background:var(--bg2);border:2px solid var(--line);border-radius:22px;padding:18px;max-width:760px;width:100%;display:grid;gap:12px;box-shadow:0 8px 0 #0a0720}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,auto);gap:8px}
+.tc{position:relative;text-align:left;border:0;border-radius:14px;padding:10px;min-height:96px;display:grid;align-content:start;gap:2px;color:#140f33;background:var(--tc,#6cc04a);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.tc .pix{font-size:11px}
+.tc b{font-size:13.5px;line-height:1.2}
+.tc small{font-size:11.5px;opacity:.8;line-height:1.2}
+.tc .tcm{position:absolute;right:8px;bottom:6px;font-size:12px;font-weight:800}
+.tc.here{outline:3px solid var(--gold);outline-offset:2px}
+.tc:disabled{filter:grayscale(.6) brightness(.55);cursor:default}
+.tc.lake{background:#3f8fd8;color:#d9ecff;place-items:center;font-weight:700}
+@media(max-width:560px){.tc{min-height:84px;padding:7px}.tc small{display:none}.tc b{font-size:12px}}

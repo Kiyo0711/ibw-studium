@@ -17,12 +17,12 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 /* ================= Spielstand ================= */
 const KEY = 'mt-matlab-v1';
-const def = () => ({ xp: 0, cards: {}, medals: {}, streak: 0, lastDay: '', todayXP: 0, best: { blitz: 0, combo: 0 }, exams: {}, set: { cos: false, sound: true, unlock: false, daily: 45 }, ach: {}, stats: { lines: 0, quiz: 0, calc: 0, boss: 0 }, q: null });
+const def = () => ({ xp: 0, cards: {}, medals: {}, streak: 0, lastDay: '', todayXP: 0, best: { blitz: 0, combo: 0 }, exams: {}, set: { cos: false, sound: true, unlock: false, daily: 45 }, ach: {}, stats: { lines: 0, quiz: 0, calc: 0, boss: 0 }, q: null, pos: null, visited: {}, qboss: {} });
 let S = load();
 function load() {
   try {
     const d = def(), s = Object.assign(def(), JSON.parse(localStorage.getItem(KEY) || '{}'));
-    s.set = Object.assign(d.set, s.set); s.best = Object.assign(d.best, s.best); s.stats = Object.assign(d.stats, s.stats); s.ach = s.ach || {};
+    s.set = Object.assign(d.set, s.set); s.best = Object.assign(d.best, s.best); s.stats = Object.assign(d.stats, s.stats); s.ach = s.ach || {}; s.visited = s.visited || {}; s.qboss = s.qboss || {};
     return s;
   } catch (e) { return def(); }
 }
@@ -326,6 +326,7 @@ const IC = {
   lock: () => `<svg viewBox="0 0 24 24" class="lk"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#4a4290"/><path d="M8 10.5V8a4 4 0 018 0v2.5" stroke="#4a4290" stroke-width="2.6" fill="none"/></svg>`,
   chest: open => `<svg viewBox="0 0 48 48"><rect x="6" y="20" width="36" height="20" rx="3" fill="#a0602a"/><path d="M6 ${open ? '14' : '20'}c0-6 4-10 18-10s18 4 18 10v${open ? 0 : 0}" fill="#c47a35" ${open ? 'transform="rotate(-18 6 20)"' : ''}/><rect x="6" y="20" width="36" height="4" fill="#ffcc33"/><rect x="21" y="22" width="6" height="8" rx="1.5" fill="#ffcc33"/>${open ? '<circle cx="24" cy="16" r="5" fill="#ffe58a" opacity=".9"/>' : ''}</svg>`,
   trophy: on => `<svg viewBox="0 0 48 48"><path d="M14 6h20v10a10 10 0 01-20 0z" fill="${on ? '#ffcc33' : '#4a4290'}"/><path d="M14 9H7c0 6 3 9 8 9M34 9h7c0 6-3 9-8 9" stroke="${on ? '#ffcc33' : '#4a4290'}" stroke-width="3" fill="none"/><rect x="21" y="25" width="6" height="8" fill="${on ? '#c9900a' : '#3b3086'}"/><rect x="14" y="33" width="20" height="6" rx="2" fill="${on ? '#c9900a' : '#3b3086'}"/></svg>`,
+  menu: () => `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`,
   gear: () => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>`,
   book: () => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg>`,
   cup: () => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v6a5 5 0 01-10 0zM7 6H4c0 3 1.5 4.5 3.5 4.5M17 6h3c0 3-1.5 4.5-3.5 4.5M12 15v4M8 21h8"/></svg>`,
@@ -347,8 +348,28 @@ const BOSS = {
   5: { n: 'Leontief-Titan', c: '#3d8bff', d: '#1c4fa8', sym: 'I−A' },
   6: { n: 'Eigen-Phantom', c: '#d35cff', d: '#7d24a8', sym: 'λ' },
 };
-function monster(nr, cls = 'monster') {
-  const b = BOSS[nr];
+const EXB = n => ['k2501', 'k2502', 'k2507', 'k2602'].map(e => e + '_A' + n);
+const REGBOSS = {
+  w1: { n: 'Workspace-Wächter', c: '#7a8cff', d: '#3e4ab8', sym: '>>', shape: 5, phases: ['w1_grund'] },
+  w2: Object.assign({ shape: 1, phases: EXB(1) }, BOSS[1]),
+  w3: { n: 'Zinseszins-Zyklop', c: '#ffb020', d: '#a66a00', sym: 'qⁿ', shape: 1, phases: ['u_a1d_1', 'u_a1d_2'] },
+  w4: { n: 'Betrags-Basilisk', c: '#62d26f', d: '#2a7d35', sym: '|x|', shape: 4, phases: ['u_a2a', 'u_a3b'] },
+  w5: Object.assign({ shape: 2, phases: EXB(2) }, BOSS[2]),
+  w6: { n: 'Imaginär-Irrlicht', c: '#5ee7ff', d: '#1d8aa3', sym: 'i', shape: 6, phases: ['u_a8'] },
+  w7: Object.assign({ shape: 3, phases: EXB(3) }, BOSS[3]),
+  w8: Object.assign({ shape: 4, phases: EXB(4) }, BOSS[4]),
+  w9: { n: 'Rang-Riese', c: '#c9a27a', d: '#7a5a3a', sym: 'rank', shape: 5, phases: ['u_a14', 'u_a13'] },
+  w10: Object.assign({ shape: 5, phases: EXB(5) }, BOSS[5]),
+  w11: Object.assign({ shape: 6, phases: EXB(6) }, BOSS[6]),
+  w12: { n: 'Newton-Nekromant', c: '#ff6a3d', d: '#a3300f', sym: "f'", shape: 2, phases: ['u_a18_1', 'u_a18_2', 'u_a18_3'] },
+  w13: { n: 'Elastizitäts-Echse', c: '#9be15d', d: '#4f8a22', sym: 'ε', shape: 4, phases: ['u_a20'] },
+  w14: { n: 'Simplex-Sphinx', c: '#e8c46a', d: '#9a7a2a', sym: 'max', shape: 1, phases: [], quiz: true },
+};
+const PHASEOF = {};
+for (const w in REGBOSS) REGBOSS[w].phases.forEach((rid, k) => { if (RX[rid]) PHASEOF[rid] = { w, k }; });
+function monster(key, cls = 'monster') {
+  const b = typeof key === 'number' ? Object.assign({ shape: key }, BOSS[key]) : REGBOSS[key];
+  const nr = b.shape;
   const extra = {
     1: `<rect x="22" y="22" width="76" height="70" rx="14" fill="${b.c}"/>`,
     2: `<path d="M30 40c-10-14-8-30 0-34 6 6 4 20 6 26M90 40c10-14 8-30 0-34-6 6-4 20-6 26" stroke="${b.c}" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="58" rx="40" ry="36" fill="${b.c}"/>`,
@@ -377,7 +398,7 @@ const inlineCode = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 function paraHTML(p) { if (p.startsWith('|')) return '<table>' + p.split('\n').map(l => '<tr>' + l.replace(/^\||\|$/g, '').split('|').map(c => `<td>${esc(c.trim())}</td>`).join('') + '</tr>').join('') + '</table>'; return p.includes('[BILD]') ? '' : `<p>${esc(p)}</p>`; }
 function briefHTML(r) {
   const th = r.theory && r.theory.length ? `<details><summary>Lösungsweg von Hand</summary><div class="tx">${r.theory.map(paraHTML).join('')}</div></details>` : '';
-  return `<details class="brief" open><summary><b>${esc(r.t)}</b><span class="tag">${r.exam ? 'BOSS' : 'MISSION'}</span></summary><div class="tx">${(r.task || []).map(paraHTML).join('')}${r.img ? `<img src="img/${r.img}" alt="Abbildung zur Aufgabe" loading="lazy">` : ''}${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}${th}</div></details>`;
+  return `<details class="brief" open><summary><b>${esc(r.t)}</b><span class="tag">${PHASEOF[r.id] ? 'ENDBOSS' : 'MISSION'}</span></summary><div class="tx">${(r.task || []).map(paraHTML).join('')}${r.img ? `<img src="img/${r.img}" alt="Abbildung zur Aufgabe" loading="lazy">` : ''}${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}${th}</div></details>`;
 }
 const fmtTime = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const fmtP = p => (Math.round(p * 10) / 10).toString().replace('.', ',');
@@ -397,10 +418,11 @@ function hud() {
   const lv = level(S.xp), sk = shownStreak();
   return `<header class="hud"><div class="wrap">
     <button class="logo" data-go="home">MATLAB QUEST<small>Mathe 1 · WiMa</small></button>
-    <button class="shield" data-go="home" title="Level ${lv.L} · zur Weltkarte" aria-label="Level ${lv.L}, zur Weltkarte">${IC.shield()}<b>${lv.L}</b></button>
+    <button class="shield" data-go="home" title="Level ${lv.L} · zurück in die Welt" aria-label="Level ${lv.L}, zurück in die Welt">${IC.shield()}<b>${lv.L}</b></button>
     <div class="xp"><small>${esc(lv.title)} · ${lv.cur}/${lv.need} XP</small><div class="xpbar"><i style="width:${Math.round(lv.p * 100)}%"></i></div></div>
     <span class="sp"></span>
     <span class="pill" title="Tage in Folge gelernt">${IC.flame(sk ? '#ff8a3d' : '#4a4290')}${sk}</span>
+    <button class="icon" data-go="menu" aria-label="Menü">${IC.menu()}</button>
     <button class="icon" data-go="trophies" aria-label="Trophäen">${IC.cup()}</button>
     <button class="icon" data-go="lex" aria-label="Befehle">${IC.book()}</button>
     <button class="icon" data-go="settings" aria-label="Einstellungen">${IC.gear()}</button>
@@ -410,12 +432,18 @@ function hud() {
 /* ================= Start ================= */
 function dueIds() { const t = now(); return Object.keys(S.cards).filter(id => S.cards[id].d <= t && validId(id)); }
 function validId(id) { if (id.includes('#')) { const [r, i] = id.split('#'); return RX[r] && RX[r].steps[+i] && asked(RX[r], RX[r].steps[+i]); } return QX[id] || CX[id] || LX[id]; }
+const WIDX = Object.fromEntries(D.worlds.map((w, i) => [w.id, i]));
+const spotsOf = w => recipesOf(w).filter(r => !PHASEOF[r.id]);
+function bossBeaten(w) { const b = REGBOSS[w]; return b.quiz ? !!S.qboss[w] : b.phases.some(p => S.medals[p]); }
+function bossDone(w) { const b = REGBOSS[w]; return b.quiz ? !!S.qboss[w] : b.phases.every(p => S.medals[p]); }
+function bossReady(w) { return S.set.unlock || spotsOf(w).every(r => S.medals[r.id]); }
+function regionOpen(w) { const k = WIDX[w]; return k === 0 || S.set.unlock || bossBeaten(D.worlds[k - 1].id); }
 function unlocked(r) {
   if (S.set.unlock || S.medals[r.id]) return true;
-  const sib = recipesOf(r.w), k = sib.indexOf(r);
-  return k === 0 || !!S.medals[sib[k - 1].id];
+  if (!regionOpen(r.w)) return false;
+  return PHASEOF[r.id] ? bossReady(r.w) : true;
 }
-function nextRecipe() { for (const w of D.worlds) for (const r of recipesOf(w.id)) if (!S.medals[r.id] && unlocked(r)) return r; return null; }
+function nextRecipe() { for (const w of D.worlds) { if (!regionOpen(w.id)) break; for (const r of spotsOf(w.id).concat(REGBOSS[w.id].phases.map(p => RX[p]))) if (r && !S.medals[r.id] && unlocked(r)) return r; } return null; }
 function mapHTML(nodes) {
   const X = [50, 76, 50, 24], STEP = 178, TOP = 70;
   const pts = nodes.map((n, i) => [X[i % 4], TOP + i * STEP]);
@@ -441,6 +469,7 @@ function home() {
     return { done: m >= .5, html: `<button class="orb ${full ? 'full' : w.id === cur ? 'cur' : ''}" data-world="${w.id}" aria-label="Welt ${i + 1}: ${esc(w.t)}">${ring(m)}${i + 1}</button><span class="lbl">${esc(w.t)}<small>${Math.round(m * 100)} % gemeistert</small></span>` };
   });
   app.innerHTML = hud() + `<div class="wrap home">
+    <button class="btn go" data-go="home" style="justify-self:start">← Zurück in die Welt</button>
     <section class="panel quests" aria-label="Tagesquests">
       <div class="qhead"><h2 class="h2">TAGESQUESTS</h2><span class="mut" style="font-size:13px">Heute ${S.lastDay === today() ? S.todayXP : 0} XP</span></div>
       ${Q.list.map(q => `<div class="qrow ${q.have >= q.goal ? 'done' : ''}"><span class="ck">${q.have >= q.goal ? '✓' : ''}</span><div><span class="qt">${esc(QUESTS[q.k].t(q.goal))}</span><div class="qb"><i style="width:${q.have / q.goal * 100}%"></i></div></div><span class="rw">+30 XP</span></div>`).join('')}
@@ -456,7 +485,7 @@ function home() {
       <div><h2 class="h2">BIS ALLES SITZT</h2><span class="n">${rem ? 'ca. ' + fmtH(rem) : 'Geschafft'}</span><span>${rem ? `bei <select id="daily" aria-label="Minuten pro Tag">${[20, 30, 45, 60, 90, 120].map(m => `<option value="${m}" ${m === daily ? 'selected' : ''}>${m} Min.</option>`).join('')}</select> pro Tag rund ${Math.max(2, Math.ceil(rem / 60 / daily))} Tage` : 'Jede Karte sitzt. Halte sie mit Wiederholen frisch.'}</span></div>
       <div><h2 class="h2">KLAUSURFIT</h2><span class="n">${remE ? 'ca. ' + fmtH(remE) : 'Bereit'}</span><span>${remE ? `nur die 24 Klausuraufgaben (Bosse), rund ${Math.max(2, Math.ceil(remE / 60 / daily))} Tage` : 'Alle Klausurzeilen sitzen.'}</span></div>
     </section>
-    <h2 class="h2" style="margin-top:8px">WELTKARTE</h2>
+    <h2 class="h2" style="margin-top:8px">LEVELLISTE</h2><p class="mut" style="margin:-8px 0 0;font-size:14px">Alle Gebiete als Liste, falls du nicht laufen willst.</p>
     ${mapHTML(nodes)}
     <p class="mut" style="font-size:13px;text-align:center">Dein Spielstand liegt nur in diesem Browser. Sichern und auf andere Geräte übertragen: Einstellungen. · <a href="../" style="color:inherit">Zum Dashboard</a></p>
   </div>`;
@@ -469,24 +498,43 @@ function world(wid) {
   const q = D.quiz.filter(x => x.w === wid).length, c = D.calc.filter(x => x.w === wid).length, l = D.lex.filter(x => x.w === wid).length;
   const m = mastery(worldCards(wid)), nr = rs.find(r => !S.medals[r.id] && unlocked(r));
   const nodes = rs.map((r, k) => {
-    const un = unlocked(r), st = starsOf(r.id), boss = !!r.exam;
-    const label = boss ? `${BOSS[r.exam.nr].n}<small>${esc(r.exam.name)}</small>` : `${esc(r.t.replace(/ · Teil (\d+)\/(\d+)/, ' ($1/$2)'))}`;
-    return { done: !!S.medals[r.id], html: `<button class="orb ${boss ? 'bossorb' : ''} ${!un ? 'lock' : r === nr ? 'cur' : st === 3 ? 'full' : ''}" data-level="${r.id}" ${un ? '' : 'aria-disabled="true"'} aria-label="${esc(r.t)}">${un ? '' : ''}${!un ? IC.lock() : boss ? monster(r.exam.nr, 'face') : (k + 1)}</button>${starsHTML(st)}<span class="lbl ${boss ? 'boss' : ''}">${label}</span>` };
+    const un = unlocked(r), st = starsOf(r.id), boss = !!PHASEOF[r.id];
+    const label = boss ? `${REGBOSS[r.w].n}<small>${r.exam ? esc(r.exam.name) : 'Phase ' + (PHASEOF[r.id].k + 1)}</small>` : `${esc(r.t.replace(/ · Teil (\d+)\/(\d+)/, ' ($1/$2)'))}`;
+    return { done: !!S.medals[r.id], html: `<button class="orb ${boss ? 'bossorb' : ''} ${!un ? 'lock' : r === nr ? 'cur' : st === 3 ? 'full' : ''}" data-level="${r.id}" ${un ? '' : 'aria-disabled="true"'} aria-label="${esc(r.t)}">${un ? '' : ''}${!un ? IC.lock() : boss ? monster(r.w, 'face') : (k + 1)}</button>${starsHTML(st)}<span class="lbl ${boss ? 'boss' : ''}">${label}</span>` };
   });
   app.innerHTML = hud() + `<div class="wrap">
-    <div class="whead"><span class="big">${idx + 1}</span><div><button class="back" data-go="home">← Weltkarte</button><h1>${esc(w.t)}</h1><span class="mut">${Math.round(m * 100)} % gemeistert · ${rs.length} Level</span></div></div>
+    <div class="whead"><span class="big">${idx + 1}</span><div><button class="back" data-go="menu">← Menü</button><h1>${esc(w.t)}</h1><span class="mut">${Math.round(m * 100)} % gemeistert · ${rs.length} Level</span></div></div>
     <div class="stations">
       <button class="st" data-mode="quiz" data-w="${wid}"><b>QUIZ</b><span>${q} Fragen</span></button>
       <button class="st" data-mode="lexq" data-w="${wid}"><b>BEFEHLE</b><span>${l} Befehle</span></button>
       ${c ? `<button class="st" data-mode="calc" data-w="${wid}"><b>RECHNEN</b><span>${c} Ergebnisse</span></button>` : ''}
       ${rs.length ? `<button class="st" data-mode="mixw" data-w="${wid}"><b>TRAINING</b><span>schwache Zeilen</span></button>` : ''}
+      ${REGBOSS[wid].quiz ? `<button class="st" data-boss="${wid}"><b style="color:var(--pink)">ENDBOSS</b><span>${esc(REGBOSS[wid].n)}</span></button>` : ''}
     </div>
     ${rs.length ? mapHTML(nodes) : '<p class="mut" style="margin:30px 0">In dieser Welt gibt es keine Code-Level, nur Theorie. Spiel Quiz und Befehle.</p>'}
     <div style="height:40px"></div></div>`;
 }
+function openSheet(html) {
+  closeSheet();
+  const el = document.createElement('div');
+  el.innerHTML = `<div class="dim" data-closesheet></div><div class="sheet" role="dialog">${html}</div>`;
+  el.id = 'sheet'; document.body.appendChild(el);
+  el.addEventListener('click', onClick);
+}
+function bossSheet(w) {
+  const b = REGBOSS[w], ready = bossReady(w), sp = spotsOf(w), done = sp.filter(r => S.medals[r.id]).length;
+  snd(ready ? 'hit' : 'tap');
+  const phases = b.quiz ? `<button class="btn boss" data-qboss="${w}" ${ready ? '' : 'disabled'}>Kampf starten<small style="display:block;font-weight:600;font-size:12px">Quiz mit 3 Herzen</small></button>`
+    : b.phases.map((p, k) => { const r = RX[p]; return `<button class="btn ${S.medals[p] ? '' : 'boss'}" data-run="${p}" ${unlocked(r) ? '' : 'disabled'} style="justify-content:space-between"><span>Phase ${k + 1}${r.exam ? ' · ' + esc(r.exam.name) : ''}</span>${starsHTML(starsOf(p))}</button>`; }).join('');
+  openSheet(`<div class="row" style="flex-wrap:nowrap">${monster(w)}<div><span class="src">ENDBOSS · ${esc(WX[w].t.toUpperCase())}</span><h3>${esc(b.n)}</h3>
+    <span class="mut">${bossDone(w) ? 'Vollständig besiegt.' : bossBeaten(w) ? 'Das Tor ist offen. Besiege die restlichen Phasen für die Krone.' : ready ? 'Besiege eine Phase, dann öffnet sich das Tor.' : `Erst alle Übungsplätze dieses Gebiets schaffen: ${done}/${sp.length}.`}</span></div></div>
+    <div style="display:grid;gap:10px">${phases}</div>
+    <span class="mut" style="font-size:13px">${b.quiz ? 'Jede falsche Antwort kostet ein Herz.' : '5 Herzen pro Phase. Jede richtige Zeile ist ein Treffer.'}</span>`);
+}
 function levelSheet(rid) {
   const r = RX[rid];
-  if (!unlocked(r)) { snd('bad'); return toast('Erst das Level davor schaffen'); }
+  if (PHASEOF[rid]) return bossSheet(r.w);
+  if (!unlocked(r)) { snd('bad'); return toast(regionOpen(r.w) ? 'Erst das Level davor schaffen' : 'Dieses Gebiet ist noch hinter einem Tor'); }
   snd('tap');
   const boss = r.exam ? BOSS[r.exam.nr] : null, n = askedIdx(r).length;
   closeSheet();
@@ -508,7 +556,7 @@ function closeSheet() { const s = $('#sheet'); if (s) s.remove(); }
 /* ================= Sessions ================= */
 let SES = null, TIMER = null;
 function start(items, o = {}) {
-  closeSheet(); clearInterval(TIMER);
+  closeSheet(); clearInterval(TIMER); if (window.stopWorld) stopWorld(); if (window.closeTravel) closeTravel();
   if (!items.length) { toast('Hier gibt es gerade nichts zu üben'); return; }
   SES = { items, i: 0, o, ok: 0, bad: 0, combo: 0, best: 0, xp: 0, wrong: [], done: {}, state: null, pts: 0, byTask: {}, t0: now(), hearts: o.hearts || null, open: {} };
   if (o.timer) { SES.end = now() + o.timer * 1000; TIMER = setInterval(tick, 1000); }
@@ -522,7 +570,7 @@ function tick() {
 function shud() {
   const n = SES.items.length, it = SES.items[SES.i];
   return `<div class="shud"><div class="wrap"><button class="x" data-quit aria-label="Beenden">×</button>
-    ${SES.hearts !== null ? `<span class="hearts" aria-label="${SES.hearts} Herzen">${[1, 2, 3, 4, 5].map(k => IC.heart(k > SES.hearts ? 'lost' + (k === SES.hearts + 1 && SES.lostNow ? ' now' : '') : '')).join('')}</span>` : ''}
+    ${SES.hearts !== null ? `<span class="hearts" aria-label="${SES.hearts} Herzen">${Array.from({ length: SES.o.hearts || 5 }, (_, j) => j + 1).map(k => IC.heart(k > SES.hearts ? 'lost' + (k === SES.hearts + 1 && SES.lostNow ? ' now' : '') : '')).join('')}</span>` : ''}
     <div class="sprog" aria-label="Fortschritt"><i style="width:${SES.i / n * 100}%"></i></div>
     ${SES.end ? `<span class="clock" id="clock">${fmtTime(SES.end - now())}</span>` : ''}
     ${SES.o.exam ? `<span class="combo">${fmtP(SES.pts)} P</span>` : `<span class="combo">${SES.combo >= 2 ? IC.flame() + SES.combo : ''}</span>`}
@@ -532,7 +580,8 @@ function shud() {
 function render() {
   if (SES.i >= SES.items.length) return finish();
   const it = SES.items[SES.i];
-  const body = it.t === 'step' ? stepView(it) : it.t === 'calc' ? calcView(it) : it.t === 'puzzle' ? puzzleView(it) : mcView(it);
+  let body = it.t === 'step' ? stepView(it) : it.t === 'calc' ? calcView(it) : it.t === 'puzzle' ? puzzleView(it) : mcView(it);
+  if (SES.o.quizBoss) { const w = SES.o.quizBoss, n = SES.items.length; body = `<div class="bosspanel ${SES.hit ? 'hit' : ''}">${monster(w)}<div><span class="name">${esc(REGBOSS[w].n.toUpperCase())}</span><div class="hp"><i style="width:${(1 - SES.ok / n) * 100}%"></i></div><small>${n - SES.ok} von ${n} HP</small></div></div>` + body; }
   app.innerHTML = shud() + `<div class="wrap sbody">${body}</div>${SES.over === 'gameover' ? gameOverHTML() : ''}`;
   SES.lostNow = false; SES.hit = false;
   app.querySelectorAll('.tx').forEach(renderMath);
@@ -582,9 +631,9 @@ function contextLines(r, i, full) {
   return { html, ln };
 }
 function bossPanel(r) {
-  if (!r.exam) return '';
-  const b = BOSS[r.exam.nr], all = askedIdx(r), hit = all.filter(i => SES.done[stepId(r, i)] === 'ok').length;
-  return `<div class="bosspanel ${SES.hit ? 'hit' : ''}">${monster(r.exam.nr)}<div><span class="name">${esc(b.n.toUpperCase())}</span><div class="hp"><i style="width:${(1 - hit / all.length) * 100}%"></i></div><small>${all.length - hit} von ${all.length} HP · jede richtige Zeile ist ein Treffer</small></div></div>`;
+  const ph = PHASEOF[r.id]; if (!ph) return '';
+  const b = REGBOSS[ph.w], all = askedIdx(r), hit = all.filter(i => SES.done[stepId(r, i)] === 'ok').length;
+  return `<div class="bosspanel ${SES.hit ? 'hit' : ''}">${monster(ph.w)}<div><span class="name">${esc(b.n.toUpperCase())}</span><div class="hp"><i style="width:${(1 - hit / all.length) * 100}%"></i></div><small>${all.length - hit} von ${all.length} HP · jede richtige Zeile ist ein Treffer</small></div></div>`;
 }
 function stepView(it) {
   const r = RX[it.r], s = r.steps[it.i], full = !!(SES.o.full || SES.o.exam);
@@ -615,7 +664,7 @@ function stepView(it) {
   <div class="syms">${['(', ')', '[', ']', "'", ';', '=', '.', '*', '^', ':', ',', '/', '_', '\\', '~', '&', '|'].map(c => `<button data-sym="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   ${fb}
   <div class="ctrl">
-    <button class="btn ${r.exam ? 'boss' : 'go'}" data-check>${fix ? 'Prüfen' : r.exam ? 'Angreifen' : 'Prüfen'}</button>
+    <button class="btn ${PHASEOF[r.id] ? 'boss' : 'go'}" data-check>${fix ? 'Prüfen' : PHASEOF[r.id] ? 'Angreifen' : 'Prüfen'}</button>
     ${fix && !SES.o.exam ? '<button class="btn" data-override>War doch richtig</button><button class="btn ghost" data-skip>Weiter ohne Abtippen</button>' : ''}
     ${!fix && !SES.o.exam && st.phase !== 'shown' ? '<button class="btn" data-hint>Tipp</button><button class="btn ghost" data-show>Lösung zeigen</button>' : ''}
     ${SES.o.exam && !fix ? '<button class="btn ghost" data-show>Weiß ich nicht</button>' : ''}
@@ -633,7 +682,7 @@ function checkStep(user) {
     const first = !st.hinted;
     grade(id, first); SES.done[id] = first ? 'ok' : 'bad'; SES.just = id;
     if (SES.o.exam) { const p = SES.o.pts[id] || 0; SES.pts += p; addTask(it.r, p); }
-    if (first) { S.stats.lines++; qEvent('lines'); if (r.exam) { SES.hit = true; snd('hit'); } }
+    if (first) { S.stats.lines++; qEvent('lines'); if (PHASEOF[r.id]) { SES.hit = true; snd('hit'); } }
     const x = award(first, gap ? 5 : 10);
     if (!first) SES.wrong.push(it);
     toast(first ? `<span class="xpf">+${x} XP</span>${SES.combo >= 5 && SES.combo % 5 === 0 ? ' · KOMBO ' + SES.combo : ''}` : 'Richtig, mit Tipp');
@@ -669,7 +718,7 @@ function pickOpt(oi) {
   if (!SES.state || SES.state.picked !== undefined) return;
   SES.state.picked = oi; const ok = oi === d.right;
   grade(it.id, ok); const x = award(ok, SES.o.blitz ? 4 : 6);
-  if (ok) { S.stats.quiz++; qEvent('quiz'); } else SES.wrong.push(it);
+  if (ok) { S.stats.quiz++; qEvent('quiz'); if (SES.o.quizBoss) { SES.hit = true; snd('hit'); } } else { SES.wrong.push(it); loseHeart(); }
   if (SES.o.blitz) { render(); setTimeout(() => { if (SES && !SES.finished && SES.items[SES.i] === it) next(); }, ok ? 260 : 900); return; }
   if (ok) toast(`<span class="xpf">+${x} XP</span>`);
   render();
@@ -693,7 +742,7 @@ function checkCalcIt(user, giveUp) {
   const r = checkCalc(c, user);
   if (r === null) { SES.state = { err: 'Das kann ich nicht lesen. Nimm den Punkt als Dezimaltrenner und Schreibweisen wie sqrt(3)/2, 1/4, -1+2i oder [1; 2].' }; render(); $('#inp').value = user; return; }
   SES.state = { res: r, user }; grade(c.id, r); const x = award(r, 8);
-  if (!r) SES.wrong.push(it); else { S.stats.calc++; qEvent('calc'); toast(`<span class="xpf">+${x} XP</span>`); }
+  if (!r) { SES.wrong.push(it); loseHeart(); } else { if (SES.o.quizBoss) SES.hit = true; S.stats.calc++; qEvent('calc'); toast(`<span class="xpf">+${x} XP</span>`); }
   render();
 }
 
@@ -727,8 +776,13 @@ function finish() {
   clearInterval(TIMER);
   const s = SES; if (!s || s.finished) return;
   s.finished = true; const o = s.o;
-  let stars = 0, bossDown = false;
+  let stars = 0, bossDown = false, gate = '';
   const rec = o.recipe ? RX[o.recipe] : null;
+  const bw = rec && PHASEOF[rec.id] ? PHASEOF[rec.id].w : o.quizBoss || null, wasBeaten = bw ? bossBeaten(bw) : true;
+  if (o.quizBoss && s.i >= s.items.length && !s.noStars) {
+    const errs = s.bad; stars = errs === 0 ? 3 : errs <= 1 ? 2 : 1;
+    S.qboss[o.quizBoss] = Math.max(S.qboss[o.quizBoss] || 0, stars); bossDown = true; S.stats.boss++; qEvent('boss'); addXP(stars * 15);
+  }
   if (rec) {
     const complete = s.i >= s.items.length;
     const errs = new Set(s.wrong.filter(w => w.t === 'step').map(w => w.i)).size;
@@ -737,7 +791,7 @@ function finish() {
       const medal = ['', 'bronze', 'silber', 'gold'][stars];
       const prev = S.medals[o.recipe]; if (!prev || STARS[medal] > STARS[prev]) S.medals[o.recipe] = medal;
       addXP(stars * 10); if (stars === 3) qEvent('stars3');
-      if (rec.exam) { bossDown = true; S.stats.boss++; qEvent('boss'); }
+      if (PHASEOF[rec.id]) { bossDown = true; S.stats.boss++; qEvent('boss'); }
     }
   }
   if (o.blitz) { if (s.xp > S.best.blitz) S.best.blitz = s.xp; qEvent('blitz', s.xp, true); }
@@ -748,6 +802,7 @@ function finish() {
     const pr = S.exams[o.examId]; if (pr === undefined || pct > pr) S.exams[o.examId] = pct;
     o.tasks.forEach(rid => { if ((s.byTask[rid] || { p: 0 }).p >= .6 * o.taskMax[rid]) { S.stats.boss++; qEvent('boss'); } });
   }
+  if (bw && !wasBeaten && bossBeaten(bw)) { const nw = D.worlds[WIDX[bw] + 1]; gate = nw ? nw.t : ''; S.gateNew = nw ? nw.id : null; }
   save(); checkAch();
   const lv = levelUpTo; levelUpTo = 0;
   const sib = rec ? recipesOf(rec.w) : [], nx = rec ? (sib[sib.indexOf(rec) + 1] || nextRecipe()) : null;
@@ -758,34 +813,40 @@ function finish() {
     body = `<table class="sumt">${o.tasks.map(rid => `<tr><td>${esc(BOSS[RX[rid].exam.nr].n)}<br><span class="mut" style="font-size:12px">${esc(RX[rid].exam.name)}</span></td><td class="n">${fmtP((s.byTask[rid] || { p: 0 }).p)} / ${fmtP(o.taskMax[rid])}</td></tr>`).join('')}</table>`;
   } else if (o.blitz) {
     head = `<div class="title">ZEIT UM</div><div class="score">${s.xp} P</div><p class="sub">${s.ok} Treffer · ${s.bad} daneben · Rekord ${S.best.blitz}</p>`;
-  } else if (rec && stars) {
-    head = `${bossDown ? monster(rec.exam.nr) : ''}<div class="title ${bossDown ? 'pink' : ''}">${bossDown ? 'BOSS BESIEGT' : 'LEVEL GESCHAFFT'}</div><span class="bigstars">${[1, 2, 3].map(i => IC.star(i <= stars, i <= stars ? 'class="on"' : '')).join('')}</span><p class="sub">${esc(rec.t)}</p>`;
+  } else if (stars) {
+    head = `${bossDown ? monster(bw) : ''}<div class="title ${bossDown ? 'pink' : ''}">${bossDown ? 'BOSS BESIEGT' : 'LEVEL GESCHAFFT'}</div><span class="bigstars">${[1, 2, 3].map(i => IC.star(i <= stars, i <= stars ? 'class="on"' : '')).join('')}</span><p class="sub">${esc(rec ? rec.t : REGBOSS[bw].n)}</p>${gate ? `<div class="note" style="width:100%;border:2px solid var(--green)"><span class="pix" style="color:var(--green);font-size:11px">TOR GEÖFFNET</span><br>Weiter nach: ${esc(gate)}</div>` : ''}`;
   } else if (rec) {
     head = `<div class="title">ABGEBROCHEN</div><p class="sub">${s.noStars ? 'Ohne Sterne zu Ende gespielt. ' : ''}Deine Antworten zählen für die Wiederholung.</p>`;
   } else {
     head = `<div class="title">RUNDE GESCHAFFT</div><p class="sub">${o.title || ''}</p>`;
   }
-  const kv = o.exam ? '' : `<div class="kv"><div><b>+${s.xp + stars * 10}</b><span>XP</span></div><div><b>${s.ok}/${total}</b><span>beim 1. Versuch</span></div><div><b>${s.best}</b><span>beste Kombo</span></div></div>`;
+  const kv = o.exam ? '' : `<div class="kv"><div><b>+${s.xp + stars * (o.quizBoss ? 15 : 10)}</b><span>XP</span></div><div><b>${s.ok}/${total}</b><span>beim 1. Versuch</span></div><div><b>${s.best}</b><span>beste Kombo</span></div></div>`;
   app.innerHTML = hud() + `<div class="over" style="position:relative;inset:auto;background:none;min-height:80vh"><div class="card">
     ${head}${lv ? `<div class="note" style="width:100%"><span class="pix" style="color:var(--gold);font-size:12px">LEVEL UP · ${lv}</span><br>${esc(level(S.xp).title)}</div>` : ''}${kv}${body}
     <div class="row">
-      ${nx && stars ? `<button class="btn ${nx.exam ? 'boss' : 'go'}" data-level="${nx.id}">${nx.exam ? 'Zum Boss' : 'Nächstes Level'}</button>` : ''}
+      <button class="btn go" data-go="home">Zurück in die Welt</button>
       ${s.wrong.length ? `<button class="btn ${stars || o.exam || o.blitz ? '' : 'go'}" data-again>Fehler üben (${s.wrong.length})</button>` : ''}
       ${rec ? `<button class="btn" data-run="${o.recipe}" ${o.gap ? 'data-gap="1"' : ''}>Nochmal</button>` : ''}
       ${o.blitz ? '<button class="btn go" data-go="blitz">Nochmal</button>' : ''}
       ${o.exam ? '<button class="btn" data-go="arena">Arena</button>' : ''}
     </div>
-    <button class="back" data-go="${o.back || 'home'}">${o.back && o.back.startsWith('w:') ? 'Zur Welt' : 'Zur Weltkarte'}</button>
+    <button class="back" data-go="menu">Menü</button>
   </div></div>`;
   window.scrollTo(0, 0);
   if (stars || bossDown || (o.exam && pct >= 50) || lv) { confetti(); snd(lv ? 'lvl' : 'win'); }
 }
 
 /* ================= Starter ================= */
-function runRecipe(rid, gap) {
+function runRecipe(rid, gap, free) {
   const r = RX[rid];
-  if (!unlocked(r)) return toast('Erst das Level davor schaffen');
-  start(askedIdx(r).map(i => ({ t: 'step', r: rid, i, mode: gap ? 'gap' : 'line' })), { full: true, recipe: rid, gap, hearts: 5, back: 'w:' + r.w, title: r.t });
+  if (!free && !unlocked(r)) return toast('Erst das Level davor schaffen');
+  start(askedIdx(r).map(i => ({ t: 'step', r: rid, i, mode: gap ? 'gap' : 'line' })), { full: true, recipe: rid, gap, hearts: 5, back: 'home', title: r.t });
+}
+function runQuizBoss(w) {
+  if (!bossReady(w) || !regionOpen(w)) return toast('Erst alle Übungsplätze schaffen');
+  const items = shuffle(D.quiz.filter(q => q.w === w).map(q => ({ t: 'quiz', id: q.id }))).concat(D.calc.filter(c => c.w === w).map(c => ({ t: 'calc', id: c.id })));
+  start(items, { quizBoss: w, hearts: 3, back: 'home', title: REGBOSS[w].n });
+  SES.hearts = 3;
 }
 function runPuzzle(rid) {
   const ps = puzzleItems(RX[rid]);
@@ -834,17 +895,17 @@ function runExam(eid) {
 }
 function arena() {
   app.innerHTML = hud() + `<div class="wrap">
-    <div class="whead"><span class="big" style="color:var(--pink)">${IC.skull()}</span><div><button class="back" data-go="home">← Weltkarte</button><h1>Boss-Arena</h1><span class="mut">6 Bosse hintereinander, 90 Minuten, keine Tipps. Punkte wie in der Musterlösung.</span></div></div>
+    <div class="whead"><span class="big" style="color:var(--pink)">${IC.skull()}</span><div><button class="back" data-go="home">← Zurück in die Welt</button><h1>Boss-Arena</h1><span class="mut">6 Bosse hintereinander, 90 Minuten, keine Tipps. Punkte wie in der Musterlösung.</span></div></div>
     <div class="modes">${EXAMS.concat([['mix', 'Gemischte Klausur']]).map(([id, n], k) => `<button class="mode ${['m2', 'm1', 'm4', 'm3', 'm2'][k]}" data-exam="${id}">${IC.skull()}${S.exams[id] !== undefined ? `<span class="badge">BEST ${S.exams[id]} %</span>` : ''}<b>${esc(n.toUpperCase())}</b><span>${id === 'mix' ? 'Jeder Boss aus einer zufälligen Klausur' : 'Summe · Funktion · Polynom · Vektor · Leontief · Eigenwerte'}</span></button>`).join('')}</div>
-    <h2 class="h2" style="margin:26px 0 10px">EINZELNE BOSSE</h2>
-    <div class="stations">${D.recipes.filter(r => r.exam).map(r => `<button class="st" data-level="${r.id}" style="grid-template-columns:54px 1fr;align-items:center;column-gap:10px">${monster(r.exam.nr, 'monster" style="width:54px;height:50px')}<span><b style="color:var(--pink)">${esc(BOSS[r.exam.nr].n.toUpperCase())}</b><br><span>${esc(r.exam.name)}</span><br>${starsHTML(starsOf(r.id))}</span></button>`).join('')}</div>
+    <h2 class="h2" style="margin:26px 0 10px">EINZELNE BOSSE ÜBEN</h2><p class="mut" style="margin:-4px 0 12px;font-size:14px">Hier ist jeder Klausur-Boss sofort spielbar, auch wenn du sein Gebiet noch nicht erreicht hast.</p>
+    <div class="stations">${D.recipes.filter(r => r.exam).map(r => `<button class="st" data-run="${r.id}" data-free="1" style="grid-template-columns:54px 1fr;align-items:center;column-gap:10px">${monster(r.exam.nr, 'monster" style="width:54px;height:50px')}<span><b style="color:var(--pink)">${esc(BOSS[r.exam.nr].n.toUpperCase())}</b><br><span>${esc(r.exam.name)}</span><br>${starsHTML(starsOf(r.id))}</span></button>`).join('')}</div>
     <div style="height:60px"></div></div>`;
 }
 function lexView(q = '') {
   const t = q.trim().toLowerCase();
   const list = D.lex.filter(l => !t || (l.n + ' ' + l.s + ' ' + l.d).toLowerCase().includes(t));
   const nm = l => l.n === 'mldivide' ? 'A\\b (Backslash)' : l.n === 'elementwise' ? '.*  ./  .^' : l.n === 'colon' ? 'Start:Schritt:Ende' : l.n === 'transpose' ? "' (Transponieren)" : l.n === 'logic' ? '==  ~=  &&  ||  &  |' : l.n;
-  app.innerHTML = hud() + `<div class="wrap"><div class="whead"><span class="big">${IC.book()}</span><div><button class="back" data-go="home">← Weltkarte</button><h1>Befehle</h1><span class="mut">${D.lex.length} Befehle aus Übung, Klausuren und Formelsammlung</span></div></div>
+  app.innerHTML = hud() + `<div class="wrap"><div class="whead"><span class="big">${IC.book()}</span><div><button class="back" data-go="home">← Zurück in die Welt</button><h1>Befehle</h1><span class="mut">${D.lex.length} Befehle aus Übung, Klausuren und Formelsammlung</span></div></div>
     <input class="lexs" id="lexs" type="search" placeholder="Suchen, z. B. Winkel, Kern, Summe" value="${esc(q)}" aria-label="Befehle durchsuchen">
     <div>${list.map(l => `<div class="lex"><b>${esc(nm(l))}</b><span>${esc(l.d)}</span><pre>${hl(l.s)}</pre><span class="mut" style="font-size:13px">${esc(WX[l.w].t)}</span></div>`).join('') || '<p class="mut">Kein Befehl gefunden. Versuch es mit einem anderen Wort.</p>'}</div><div style="height:60px"></div></div>`;
   const s = $('#lexs'); s.focus(); s.setSelectionRange(s.value.length, s.value.length);
@@ -852,7 +913,7 @@ function lexView(q = '') {
 }
 function trophies() {
   const n = ACH.filter(a => S.ach[a[0]]).length;
-  app.innerHTML = hud() + `<div class="wrap"><div class="whead"><span class="big">${IC.cup()}</span><div><button class="back" data-go="home">← Weltkarte</button><h1>Trophäen</h1><span class="mut">${n} von ${ACH.length} freigeschaltet · ${S.stats.lines} Zeilen richtig · ${S.stats.boss} Bosse besiegt · beste Kombo ${S.best.combo}</span></div></div>
+  app.innerHTML = hud() + `<div class="wrap"><div class="whead"><span class="big">${IC.cup()}</span><div><button class="back" data-go="home">← Zurück in die Welt</button><h1>Trophäen</h1><span class="mut">${n} von ${ACH.length} freigeschaltet · ${S.stats.lines} Zeilen richtig · ${S.stats.boss} Bosse besiegt · beste Kombo ${S.best.combo}</span></div></div>
     <div class="troph">${ACH.map(([id, t, d]) => `<div class="tr ${S.ach[id] ? '' : 'off'}">${IC.trophy(!!S.ach[id])}<b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div></div>`;
 }
 function settings() {
@@ -887,13 +948,14 @@ function go(where) {
   if (location.hash === h || (h === '#/' && !location.hash)) route(); else location.hash = h;
 }
 function route() {
-  closeSheet(); SES = null; clearInterval(TIMER);
+  closeSheet(); SES = null; clearInterval(TIMER); if (window.stopWorld) stopWorld();
   const h = location.hash.replace(/^#\/?/, '');
   if (h.startsWith('world/') && WX[h.slice(6)]) world(h.slice(6));
+  else if (h === 'menu') home();
   else if (h === 'arena') arena();
   else if (h === 'lex') lexView();
   else if (h === 'trophies') trophies();
-  else home();
+  else gameWorld();
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
@@ -904,14 +966,16 @@ function onClick(e) {
   if (ds.go) return go(ds.go);
   if (ds.world) { snd('tap'); return go('world/' + ds.world); }
   if (ds.level) return levelSheet(ds.level);
-  if (ds.run) return runRecipe(ds.run, !!ds.gap);
+  if (ds.run) return runRecipe(ds.run, !!ds.gap, !!ds.free);
   if (ds.puzzle) return runPuzzle(ds.puzzle);
   if (ds.mode) return runMode(ds.mode, ds.w);
   if (ds.exam) return runExam(ds.exam);
   if (b.hasAttribute('data-sound')) { S.set.sound = !S.set.sound; save(); b.innerHTML = IC.sound(S.set.sound); return; }
   if (b.hasAttribute('data-quit')) { if (SES && SES.o.exam && !confirm('Arena abbrechen? Die bisherigen Punkte werden ausgewertet.')) return; return finish(); }
   if (b.hasAttribute('data-again')) { const w = SES.wrong.filter((x, i, a) => a.findIndex(y => y.t === x.t && y.r === x.r && y.i === x.i && y.id === x.id) === i); return start(shuffle(w).map(x => x.t === 'step' ? Object.assign({}, x, { mode: 'line' }) : Object.assign({}, x)), { title: 'Fehler üben', back: SES.o.back }); }
-  if (b.hasAttribute('data-retry')) return runRecipe(SES.o.recipe, SES.o.gap);
+  if (b.hasAttribute('data-retry')) return SES.o.quizBoss ? runQuizBoss(SES.o.quizBoss) : runRecipe(SES.o.recipe, SES.o.gap);
+  if (ds.qboss) return runQuizBoss(ds.qboss);
+  if (ds.boss) return bossSheet(ds.boss);
   if (b.hasAttribute('data-continue')) { SES.hearts = null; SES.noStars = true; SES.over = null; return render(); }
   if (!SES || SES.finished) return;
   if (ds.sym !== undefined) { const t = $('#inp'); if (!t || t.disabled) return; const p = t.selectionStart; t.value = t.value.slice(0, p) + ds.sym + t.value.slice(t.selectionEnd); t.focus(); t.setSelectionRange(p + ds.sym.length, p + ds.sym.length); autosize(t); return; }
@@ -919,7 +983,7 @@ function onClick(e) {
   if (b.hasAttribute('data-hint')) { const v = $('#inp').value; SES.state = { phase: 'hint', hinted: true }; render(); $('#inp').value = v; return; }
   if (b.hasAttribute('data-show')) { const it = SES.items[SES.i], r = RX[it.r], id = stepId(r, it.i); grade(id, false); SES.done[id] = 'bad'; award(false); SES.wrong.push(it); loseHeart(); if (SES.o.exam) addTask(it.r, 0); SES.state = { phase: SES.o.exam ? 'fix' : 'shown' }; return render(); }
   if (b.hasAttribute('data-skip')) return next();
-  if (b.hasAttribute('data-override')) { const it = SES.items[SES.i], r = RX[it.r], id = stepId(r, it.i); const c = card(id); c.s = Math.max(1, c.s); c.w = Math.max(0, c.w - 1); c.b = 1; c.d = now() + INT[1]; save(); SES.done[id] = 'ok'; SES.bad--; SES.wrong.pop(); if (SES.hearts !== null && SES.hearts < 5) SES.hearts++; S.stats.lines++; award(true, 10); return next(); }
+  if (b.hasAttribute('data-override')) { const it = SES.items[SES.i], r = RX[it.r], id = stepId(r, it.i); const c = card(id); c.s = Math.max(1, c.s); c.w = Math.max(0, c.w - 1); c.b = 1; c.d = now() + INT[1]; save(); SES.done[id] = 'ok'; SES.bad--; SES.wrong.pop(); if (SES.hearts !== null && SES.hearts < (SES.o.hearts || 5)) SES.hearts++; S.stats.lines++; award(true, 10); return next(); }
   if (ds.opt !== undefined) return pickOpt(+ds.opt);
   if (b.hasAttribute('data-next')) return next();
   if (b.hasAttribute('data-calcshow')) return checkCalcIt('', true);
@@ -949,5 +1013,4 @@ document.addEventListener('keydown', e => {
   } else if ((it.t === 'calc' || it.t === 'puzzle') && SES.state && SES.state.res !== undefined && e.key === 'Enter') { e.preventDefault(); next(); }
 });
 app.addEventListener('input', e => { if (e.target.id === 'inp') autosize(e.target); });
-// Altstände: Medaillen bleiben gültig, Tagesdaten werden geprüft
-route();
+
