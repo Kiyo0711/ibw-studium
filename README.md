@@ -25,18 +25,18 @@ Multiple-Choice-Quiz mit allen offiziellen Übungsfragen aus Vorlesung 1–6, de
 
 **Quiz öffnen:** https://kiyo0711.github.io/ibw-studium/klausurtrainer/
 
-## MATLAB-Trainer Mathe 1 (WiMa)
+## MATLAB Quest: Mathe 1 (WiMa)
 
-Lernspiel für den MATLAB-Teil von Mathe 1. Enthält alle Beispiele und Aufgaben aus dem Übungs-LiveScript, die Probeklausur und die drei Klausuren (WiSe 24/25, SoSe 25, WiSe 25/26), die Newton-Funktion und die Formelsammlung, aufgeteilt in 14 Welten in der Reihenfolge der Vorlesung. Wo die Übungsdatei keine MATLAB-Lösung hatte (z. B. Aufgaben 1a–1d, 3b, 5, 6, 8, 13, 15, 16), sind Lösungen ergänzt und im Trainer gekennzeichnet.
+Lernspiel für den MATLAB-Teil von Mathe 1. Enthält alle Beispiele und Aufgaben aus dem Übungs-LiveScript, die Probeklausur und die drei Klausuren (WiSe 24/25, SoSe 25, WiSe 25/26), die Newton-Funktion und die Formelsammlung. Wo die Übungsdatei keine MATLAB-Lösung hatte (z. B. Aufgaben 1a–1d, 3b, 5, 6, 8, 13, 15, 16), sind Lösungen ergänzt und im Spiel gekennzeichnet.
 
-- **Zeile**: Du schreibst das Skript selbst, Zeile für Zeile. Der grüne Kommentar aus der Musterlösung sagt, was als Nächstes kommt. Falsche Zeilen musst du einmal richtig abtippen.
-- **Lücke**: Nur der fehlende Befehl, zum Einstieg.
-- **Puzzle**: Zeilen in die richtige Reihenfolge bringen.
-- **Quiz, Befehle, Rechnen**: Theorie aus der Formelsammlung, rund 100 MATLAB-Befehle und Ergebnisse vorhersagen (mit sympy nachgerechnet).
-- **Klausur-Arena**: Alle 6 Aufgaben einer Klausur in 90 Minuten, mit den Punkten aus der Musterlösung.
-- **Blitzrunde**, XP, Level, Tagesserie und Medaillen. Jede Karte kommt so lange wieder, bis sie 3× hintereinander sitzt.
+- **Weltkarte** mit 14 Welten in der Reihenfolge der Vorlesung, jede Welt ein Pfad aus Levels. Das nächste Level wird frei, wenn das vorige geschafft ist.
+- **Level**: Du schreibst das Skript selbst, Zeile für Zeile, mit 5 Herzen. 3 Sterne ohne Fehler.
+- **Bosse**: Die 24 Klausuraufgaben sind Bossgegner (Summen-Golem, Funktions-Hydra, Polynom-Krake, Vektor-Drache, Leontief-Titan, Eigen-Phantom). Jede richtige Zeile ist ein Treffer.
+- **Boss-Arena**: eine ganze Klausur in 90 Minuten mit den Punkten aus der Musterlösung.
+- **Tagesquests** mit Truhe, XP, Level, Kombos, Tagesserie, Trophäen, Blitzrunde, Soundeffekte.
+- **Lernzeit-Rechner**: zeigt, wie lange es noch dauert, bis alles sitzt und bis du klausurfit bist.
 
-**Trainer öffnen:** https://kiyo0711.github.io/ibw-studium/matlab-trainer/
+**Spiel öffnen:** https://kiyo0711.github.io/ibw-studium/matlab-trainer/
 
 ## Wo liegen meine Daten?
 
