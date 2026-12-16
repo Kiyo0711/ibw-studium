@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MATLAB-Trainer · Mathe 1 WiMa</title>
+<meta name="description" content="Lernspiel für MATLAB in Mathe 1 (Wirtschaftsmathematik): alle Übungsaufgaben, Klausuren und die Formelsammlung als Tipp-Drill, Lückentext, Code-Puzzle, Quiz, Rechenaufgaben, Blitzrunde und Klausur-Simulation mit Punkten.">
+<meta name="theme-color" content="#16204a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MATLAB-Trainer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316204a'/%3E%3Ctext x='10' y='44' font-family='monospace' font-size='30' font-weight='700' fill='%23f3c13a'%3E%3E%3C/text%3E%3Crect x='32' y='38' width='20' height='6' rx='2' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/auto-render.min.js" onload="window.__katexReady && window.__katexReady()"></script>
+<style>
+@font-face{font-family:"Bricolage";src:url(../assets/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(vendor/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(vendor/fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Figtree";src:url(../assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+/* Idee: ein Live-Script, das man selbst vollschreibt. Der grüne %-Kommentar ist die Aufgabe, darunter tippt man die Zeile.
+   Farben: Navy #16204a als Rahmen, weißes Skriptpapier, Signalgelb #f3c13a für XP und Meisterschaft,
+   MATLAB-Kommentargrün für Aufgaben, Rot/Grün nur für richtig/falsch. */
+:root{
+  --navy:#16204a;--navy2:#22306a;--paper:#f4f6fb;--sheet:#ffffff;--ink:#141a33;--mut:#5a6385;--line:#dce1ee;
+  --gut:#eef1f8;--gold:#f3c13a;--goldink:#2a2000;--blue:#2b54e6;--ok:#13875a;--okbg:#e3f5ec;--bad:#cf3b36;--badbg:#fdeceb;
+  --cm:#1f7a32;--str:#a1329f;--kw:#1d4ad3;--num:#9a5b00;
+  --r:12px;--mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  --disp:"Bricolage",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0f1430;--sheet:#161c3b;--ink:#e9ecf8;--mut:#a2a9c8;--line:#2a3260;--gut:#1b2247;
+  --okbg:#10362a;--badbg:#3d1715;--cm:#6cc47c;--str:#e48ae2;--kw:#8fb0ff;--num:#f0b35a;--blue:#6e8dff;--ok:#4fd197;--bad:#ff7b74}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,14px)}
+h1,h2,h3{font-family:var(--disp);line-height:1.08;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px)}
+h3{font-size:18px}
+a{color:inherit}
+.mono{font-family:var(--mono)}
+.mut{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--sheet);font-weight:650;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ---------- Kopf */
+.top{background:var(--navy);color:#fff;padding:22px 0 26px}
+.top .wrap{display:grid;gap:18px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+.brand h1 .prompt{font-family:var(--mono);color:var(--gold);font-weight:700;margin-right:.2em}
+.brand small{display:block;font:500 15px var(--body);opacity:.75;margin-top:4px}
+.toplinks{display:flex;gap:6px;flex-wrap:wrap}
+.toplinks button,.toplinks a{background:transparent;border:1.5px solid rgba(255,255,255,.25);color:#fff;border-radius:9px;padding:7px 12px;font-size:14px;font-weight:600;text-decoration:none}
+.toplinks button:hover,.toplinks a:hover{border-color:#fff}
+.lvl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.lvl .badge{grid-row:span 2;width:64px;height:64px;border-radius:16px;background:var(--gold);color:var(--goldink);display:grid;place-items:center;font:800 30px var(--disp)}
+.lvl .name{font:700 19px var(--disp)}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .5s}
+.lvl .meta{grid-column:2;font-size:14px;opacity:.8;display:flex;gap:16px;flex-wrap:wrap}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14px}
+.stats b{display:block;font:800 24px var(--disp);color:var(--gold)}
+
+/* ---------- Startseite */
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:22px 0 8px}
+.tile{display:grid;gap:4px;text-align:left;background:var(--sheet);border:1.5px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.tile:hover{border-color:var(--ink)}
+.tile b{font:750 19px var(--disp)}
+.tile span{font-size:14px;color:var(--mut)}
+.tile.hero{background:var(--blue);border-color:var(--blue);color:#fff}
+.tile.hero span{color:#fff;opacity:.85}
+.sec{margin:30px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.path{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.path li button{width:100%;display:grid;grid-template-columns:44px 1fr minmax(90px,170px);gap:14px;align-items:center;text-align:left;background:var(--sheet);border:1.5px solid var(--line);border-radius:var(--r);padding:12px 16px}
+.path li button:hover{border-color:var(--ink)}
+.path .nr{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 18px var(--mono);background:var(--gut);color:var(--ink)}
+.path .done .nr{background:var(--gold);color:var(--goldink)}
+.path .t b{font:700 17px var(--disp);display:block}
+.path .t span{font-size:14px;color:var(--mut)}
+.meter{display:grid;gap:4px;font-size:13px;color:var(--mut);text-align:right}
+.meter .bar{background:var(--gut);height:8px}
+@media(max-width:560px){.path li button{grid-template-columns:40px 1fr}.path .meter{grid-column:2;text-align:left}}
+
+/* ---------- Welt */
+.whead{display:grid;gap:8px;margin:20px 0 10px}
+.back{background:none;border:0;padding:6px 0;color:var(--mut);font-weight:600}
+.back:hover{color:var(--ink)}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--sheet);border:1.5px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.item .t b{display:block;font-weight:700}
+.item .t span{font-size:13px;color:var(--mut)}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--gut);color:var(--mut);margin-left:6px;vertical-align:1px}
+.chip.gold{background:var(--gold);color:var(--goldink)}
+.chip.silber{background:#cfd5e3;color:#22283d}
+.chip.bronze{background:#e7b58a;color:#3a1f08}
+.chip.exam{background:var(--navy);color:#fff}
+@media(max-width:620px){.item{grid-template-columns:1fr}.item .acts{justify-content:flex-start}}
+
+/* ---------- Session */
+.sbar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+.sbar .wrap{display:flex;align-items:center;gap:14px;min-height:56px}
+.sbar .x{background:none;border:0;color:#fff;font-size:26px;line-height:1;padding:4px 8px;border-radius:8px}
+.sbar .prog{flex:1;display:grid;gap:4px}
+.sbar .prog small{font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar .k{font:700 14px var(--mono);white-space:nowrap}
+.sbar .k.combo{color:var(--gold)}
+.sbody{padding:18px 0 120px}
+.task{background:var(--sheet);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.task summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.task summary::-webkit-details-marker{display:none}
+.task summary::after{content:"+";font:700 18px var(--mono);color:var(--mut)}
+.task[open] summary::after{content:"−"}
+.task .tx{margin-top:10px;display:grid;gap:8px;overflow-x:auto}
+.task .tx p{margin:0}
+.task img{max-width:100%;border-radius:8px;border:1px solid var(--line);background:#fff}
+.task table{border-collapse:collapse;font-size:14px}.task td{border:1px solid var(--line);padding:3px 8px}
+.note{font-size:14px;background:var(--gut);border-radius:8px;padding:8px 10px}
+/* Skript */
+.script{background:var(--sheet);border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;font:14.5px/1.65 var(--mono)}
+.script .ln{display:grid;grid-template-columns:3.2em 1fr}
+.script .g{background:var(--gut);color:var(--mut);text-align:right;padding:0 .7em;user-select:none;font-size:12.5px;line-height:1.65rem;border-right:3px solid transparent}
+.script .c{padding:0 12px;white-space:pre;overflow-x:auto}
+.script .ok .g{border-right-color:var(--ok)}
+.script .bad .g{border-right-color:var(--bad)}
+.script .given .c{opacity:.62}
+.script .cm .c{color:var(--cm);white-space:pre-wrap;font-style:italic}
+.script .cur .g{background:var(--gold);color:var(--goldink);font-weight:700}
+.script .cur .c{padding:6px 10px}
+.script .ctx{max-height:46vh;overflow-y:auto}
+.hl-s{color:var(--str)}.hl-c{color:var(--cm);font-style:italic}.hl-k{color:var(--kw);font-weight:600}.hl-n{color:var(--num)}
+.inp{width:100%;border:2px solid var(--blue);border-radius:8px;background:var(--paper);padding:8px 10px;font:15px/1.5 var(--mono);resize:none;min-height:42px}
+.inp.wrong{border-color:var(--bad)}
+.blank{background:var(--gold);color:var(--goldink);border-radius:4px;padding:0 4px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fb{margin-top:12px;border-radius:10px;padding:10px 12px;font-size:15px}
+.fb.ok{background:var(--okbg)}
+.fb.bad{background:var(--badbg)}
+.fb pre{margin:6px 0 0;font:14px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
+.fb .lab{font-weight:700}
+.diff{background:rgba(207,59,54,.18);border-radius:3px;text-decoration:underline wavy var(--bad)}
+.syms{display:none;gap:6px;flex-wrap:wrap;margin-top:10px}
+@media (pointer:coarse),(max-width:700px){.syms{display:flex}}
+.syms button{min-width:40px;min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--sheet);font:600 16px var(--mono)}
+/* Quiz */
+.q{font:650 19px/1.35 var(--body);margin:4px 0 16px}
+.q code,.opt code,.fb code,.lexd code{font-family:var(--mono);font-size:.92em;background:var(--gut);padding:1px 5px;border-radius:5px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--sheet);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.opt:hover{border-color:var(--ink)}
+.opt kbd{font:700 13px var(--mono);background:var(--gut);border-radius:6px;padding:2px 0;text-align:center}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.mono-o span{font-family:var(--mono);font-size:14.5px}
+.src{font-size:13px;color:var(--mut);margin-bottom:6px}
+/* Puzzle */
+.pz{display:grid;gap:8px}
+.pzl{font:14px/1.5 var(--mono);text-align:left;background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
+.pzl:hover{border-color:var(--ink)}
+.pzarea{min-height:60px;border:2px dashed var(--line);border-radius:10px;padding:8px;display:grid;gap:6px}
+.pzarea .pzl{border-color:var(--blue)}
+.pzl.right{border-color:var(--ok);background:var(--okbg)}.pzl.wrong{border-color:var(--bad);background:var(--badbg)}
+/* Ende */
+.end{display:grid;gap:16px;text-align:left;margin-top:18px}
+.big{font:800 clamp(40px,8vw,64px)/1 var(--disp)}
+.medal{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;font:800 15px var(--disp);border:4px solid rgba(0,0,0,.08)}
+.medal.gold{background:var(--gold);color:var(--goldink)}.medal.silber{background:#cfd5e3;color:#22283d}.medal.bronze{background:#e7b58a;color:#3a1f08}
+.sumt{border-collapse:collapse;width:100%;font-size:15px}.sumt td,.sumt th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.sumt td.n{text-align:right;font-family:var(--mono)}
+/* Lexikon */
+.lexs{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--sheet);margin:10px 0 14px}
+.lex{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lex b{font:700 16px var(--mono)}
+.lex pre{margin:0;font:13.5px/1.5 var(--mono);background:var(--gut);border-radius:6px;padding:6px 8px;white-space:pre-wrap;word-break:break-word}
+.lexd{font-size:15px}
+/* Toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--navy);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;transition:.25s;z-index:20;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.xpf{color:var(--gold)}
+dialog{border:0;border-radius:14px;padding:22px;max-width:520px;width:calc(100% - 28px);background:var(--sheet);color:var(--ink)}
+dialog::backdrop{background:rgba(10,14,35,.5)}
+.set{display:grid;gap:14px}
+.set label{display:flex;gap:10px;align-items:flex-start}
+.set input[type=checkbox]{width:20px;height:20px;margin-top:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:none}}
+.pop{animation:pop .25s}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script src="data.js"></script>
+<script>
+'use strict';
+const D = window.MT;
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app');
+const RX = Object.fromEntries(D.recipes.map(r => [r.id, r]));
+const QX = Object.fromEntries(D.quiz.map(q => [q.id, q]));
+const CX = Object.fromEntries(D.calc.map(c => [c.id, c]));
+const LX = Object.fromEntries(D.lex.map(l => [l.id, l]));
+const WX = Object.fromEntries(D.worlds.map(w => [w.id, w]));
+const LEXNAMES = new Set(D.lex.map(l => l.n).concat(['sym','syms','clear','sympref','figure','clf','hold','grid','xline','yline','fplot','plot','stem','quiver','quiver3','plot3','subplot','table','double','solve','subs','limit','diff','int','assume','isAlways','eig','inv','det','rank','null','norm','dot','cross','abs','angle','real','imag','conj','cumsum','symsum','polynomialReduce','polynomialDegree','expand','simplify','collect','sort','eye','zeros','ones','size','length','round','ceil','acosd','asind','acos','asin','atan','atand','cart2pol','nchoosek','factorial','exp','log','sqrt','mod','prod','sum','diag','pinv','jordan','stairs','area','fill','num2str','min','max','nthroot','power','sign','tan','sin','cos','Newton','pqFormel','linspace']));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const now = () => Date.now();
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* ================= Fortschritt ================= */
+const KEY = 'mt-matlab-v1';
+const def = () => ({ xp: 0, cards: {}, medals: {}, streak: 0, lastDay: '', todayXP: 0, best: { blitz: 0 }, exams: {}, set: { cos: false }, recDone: {} });
+let S = (() => { try { return Object.assign(def(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return def(); } })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const INT = [60e3, 10 * 60e3, 864e5, 3 * 864e5, 7 * 864e5, 16 * 864e5];
+const card = id => S.cards[id] || (S.cards[id] = { s: 0, b: 0, d: 0, n: 0, w: 0 });
+const known = id => S.cards[id] && S.cards[id].s >= 3;
+function grade(id, ok) {
+  const c = card(id); c.n++;
+  if (ok) { c.s++; c.b = Math.min(5, c.b + 1); } else { c.s = 0; c.w++; c.b = 0; }
+  c.d = now() + INT[c.b]; save();
+}
+function touchDay() {
+  const t = today();
+  if (S.lastDay === t) return;
+  const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  S.streak = S.lastDay === y ? S.streak + 1 : 1; S.lastDay = t; S.todayXP = 0;
+}
+function addXP(n) { touchDay(); S.xp += n; S.todayXP += n; save(); }
+const GOAL = 150;
+const TITLES = ['Workspace-Neuling','clear-Kommandant','syms-Lehrling','cumsum-Kenner','Plot-Handwerker','Funktions-Detektiv','Polarform-Pilot','Polynom-Bändiger','Kreuzprodukt-Profi','Rang-Prüfer','Leontief-Lenker','Eigenwert-Elite','Newton-Navigator','MATLAB-Meister'];
+function level(xp) { let L = 1; while (xp >= 60 * L * (L + 1)) L++; const lo = 60 * (L - 1) * L, hi = 60 * L * (L + 1); return { L, title: TITLES[Math.min(TITLES.length - 1, L - 1)], p: (xp - lo) / (hi - lo), rest: hi - xp }; }
+
+/* ================= Inhalte & Karten ================= */
+const asked = (r, s) => s.k === 'code' || s.k === 'scaf' || ((S.set.cos || r.cos) && (s.k === 'cos' || s.k === 'out'));
+const stepId = (r, i) => r.id + '#' + i;
+const askedIdx = r => r.steps.map((s, i) => asked(r, s) ? i : -1).filter(i => i >= 0);
+const recipesOf = w => D.recipes.filter(r => r.w === w);
+function worldCards(w) {
+  const ids = [];
+  recipesOf(w).forEach(r => askedIdx(r).forEach(i => ids.push(stepId(r, i))));
+  D.quiz.forEach(q => q.w === w && ids.push(q.id));
+  D.calc.forEach(c => c.w === w && ids.push(c.id));
+  D.lex.forEach(l => l.w === w && ids.push(l.id));
+  return ids;
+}
+const mastery = ids => ids.length ? ids.filter(known).length / ids.length : 0;
+const recMastery = r => mastery(askedIdx(r).map(i => stepId(r, i)));
+const MED = { gold: 3, silber: 2, bronze: 1 };
+// Punkte je Schritt (Klausur): Punkte eines Kommentarblocks gleichmäßig auf die abgefragten Zeilen verteilen
+function stepPoints(r) {
+  const pts = new Array(r.steps.length).fill(0); let g = null;
+  const flush = () => { if (g && g.pts) { const a = g.idx.filter(i => r.steps[i].k === 'code' || r.steps[i].k === 'scaf'); a.forEach(i => pts[i] = g.pts / a.length); } };
+  r.steps.forEach((s, i) => { if (!s.c) { flush(); g = { pts: s.pts || 0, idx: [] }; } else if (s.pts) g.pts += s.pts; g.idx.push(i); });
+  flush(); return pts;
+}
+
+/* ================= Code-Vergleich ================= */
+function splitComment(line) {
+  let instr = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === "'") {
+      if (instr) instr = false;
+      else { let j = i - 1; while (j >= 0 && line[j] === ' ') j--; const pc = j >= 0 ? line[j] : ''; if (pc === '' || '(,=[;{'.includes(pc) || (j < i - 1 && !")]}'.".includes(pc))) instr = true; }
+    } else if (ch === '%' && !instr) return [line.slice(0, i), line.slice(i + 1)];
+  }
+  return [line, ''];
+}
+function normLine(l, cos) {
+  l = splitComment(l)[0].replace(/"/g, "'").replace(/\.\.\./g, ' ');
+  // Kommas direkt in [] wie Leerzeichen behandeln
+  let out = '', br = [];
+  for (const ch of l) { if (ch === '[' || ch === '(') br.push(ch); else if (ch === ']' || ch === ')') br.pop(); out += (ch === ',' && br[br.length - 1] === '[') ? ' ' : ch; }
+  l = out.replace(/\s+/g, ' ').trim();
+  l = l.replace(/\s*([()\[\],;=+\-*\/^':<>~&|\\.{}])\s*/g, '$1');
+  l = l.replace(/;+$/, '').trim();
+  l = l.replace(/(^|[^\w.])\.(\d)/g, '$10.$2');
+  l = l.replace(/:1:/g, ':');
+  l = l.replace(/\bdiff\((.*),(\w+),1\)/, 'diff($1,$2)');
+  l = l.replace(/==0(?=,)/g, '');
+  l = l.replace(/\bnorm\(([^,()]+),2\)/g, 'norm($1)');
+  l = l.replace(/([=<>~])sym\(0\)/g, '$10');
+  if (cos) l = l.replace(/'[^']*'/g, "''");
+  return l;
+}
+const isCos = a => /^(xlabel|ylabel|zlabel|title|legend|disp|fprintf)\(/.test(a.trim());
+function sameCode(user, ans, kind) {
+  const cos = isCos(ans);
+  const U = user.split('\n').map(x => normLine(x, cos)).filter(Boolean);
+  const A = ans.split('\n').map(x => normLine(x, cos)).filter(Boolean);
+  if (kind === 'scaf') return U.length === A.length && U.slice().sort().join('\n') === A.slice().sort().join('\n');
+  return U.join(' ') === A.join(' ');
+}
+// Markiert den ersten abweichenden Bereich
+function diffMark(user, ans) {
+  let a = 0; while (a < user.length && a < ans.length && user[a] === ans[a]) a++;
+  let b = 0; while (b < user.length - a && b < ans.length - a && user[user.length - 1 - b] === ans[ans.length - 1 - b]) b++;
+  const mid = ans.slice(a, ans.length - b);
+  return esc(ans.slice(0, a)) + (mid ? '<span class="diff">' + esc(mid) + '</span>' : (user.length > ans.length ? '<span class="diff">&nbsp;</span>' : '')) + esc(ans.slice(ans.length - b));
+}
+// Syntax-Hervorhebung
+const KW = /\b(if|elseif|else|end|for|while|switch|case|function|otherwise|break|return)\b/g;
+function hl(line) {
+  const [code, com] = splitComment(line);
+  let out = '', i = 0, instr = false, buf = '';
+  const flush = () => { out += esc(buf).replace(KW, '<span class="hl-k">$1</span>').replace(/(^|[^\w.])(\d+\.?\d*(e-?\d+)?)(?![\w])/g, '$1<span class="hl-n">$2</span>'); buf = ''; };
+  for (; i < code.length; i++) {
+    const ch = code[i];
+    if (ch === "'" && !instr) {
+      let j = i - 1; while (j >= 0 && code[j] === ' ') j--; const pc = j >= 0 ? code[j] : '';
+      if (pc === '' || '(,=[;{'.includes(pc) || (j < i - 1 && !")]}'.".includes(pc))) { flush(); instr = true; out += '<span class="hl-s">' + "'"; continue; }
+      buf += ch; continue;
+    }
+    if (ch === "'" && instr) { out += "'</span>"; instr = false; continue; }
+    if (instr) out += esc(ch); else buf += ch;
+  }
+  flush(); if (instr) out += '</span>';
+  if (com || /%/.test(line.slice(code.length, code.length + 1))) out += '<span class="hl-c">%' + esc(com) + '</span>';
+  return out;
+}
+// Lückentext: eine Funktion bzw. die rechte Seite ausblenden
+function makeGap(r, i) {
+  const a = r.steps[i].a;
+  if (a.includes('\n')) return null;
+  const cands = []; const re = /\b([A-Za-z_]\w*)\s*\(/g; let m;
+  const code = splitComment(a)[0];
+  while ((m = re.exec(code))) if (LEXNAMES.has(m[1])) cands.push({ s: m.index, e: m.index + m[1].length, t: m[1] });
+  const w0 = code.match(/^(syms|clear|hold|grid|axis|end|else|for|while|if|switch|case)\b/);
+  if (w0 && !cands.length) cands.push({ s: 0, e: w0[1].length, t: w0[1] });
+  let h = 0; for (const ch of r.id + i) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  if (cands.length) { const c = cands[h % cands.length]; return { pre: code.slice(0, c.s), post: code.slice(c.e), ans: c.t }; }
+  const eq = code.search(/(?<![=<>~])=(?!=)/);
+  if (eq > 0) return { pre: code.slice(0, eq + 1) + ' ', post: '', ans: code.slice(eq + 1).trim() };
+  return null;
+}
+
+/* ================= Zahlen-Parser für Rechenaufgaben (komplex) ================= */
+const cx = (re, im = 0) => ({ re, im });
+const cadd = (a, b) => cx(a.re + b.re, a.im + b.im), csub = (a, b) => cx(a.re - b.re, a.im - b.im);
+const cmul = (a, b) => cx(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+const cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return cx((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); };
+const cabs = a => Math.hypot(a.re, a.im);
+function cpow(a, b) {
+  if (!a.im && !b.im && (a.re >= 0 || Number.isInteger(b.re))) return cx(Math.pow(a.re, b.re));
+  const r = cabs(a), t = Math.atan2(a.im, a.re); if (!r) return cx(0);
+  const lr = Math.log(r), nr = Math.exp(b.re * lr - b.im * t), nt = b.im * lr + b.re * t;
+  return cx(nr * Math.cos(nt), nr * Math.sin(nt));
+}
+const FN = { sqrt: a => cpow(a, cx(.5)), exp: a => cx(Math.exp(a.re) * Math.cos(a.im), Math.exp(a.re) * Math.sin(a.im)), abs: a => cx(cabs(a)), sin: a => cx(Math.sin(a.re)), cos: a => cx(Math.cos(a.re)), tan: a => cx(Math.tan(a.re)), log: a => cx(Math.log(cabs(a)), Math.atan2(a.im, a.re)), sind: a => cx(Math.sin(a.re * Math.PI / 180)), cosd: a => cx(Math.cos(a.re * Math.PI / 180)) };
+function evalExpr(src) {
+  const toks = src.replace(/\*\*/g, '^').match(/\d+\.?\d*(e[+-]?\d+)?|\.\d+|[A-Za-z_]+|[()+\-*\/^]/gi);
+  if (!toks || toks.join('') !== src.replace(/\s+/g, '').replace(/\*\*/g, '^')) throw 0;
+  let p = 0;
+  const peek = () => toks[p], next = () => toks[p++];
+  const atomStart = t => t && (/^[\d.]/.test(t) || /^[A-Za-z_]/.test(t) || t === '(');
+  function atom() {
+    const t = next();
+    if (t === undefined) throw 0;
+    if (/^[\d.]/.test(t)) { let v = cx(parseFloat(t)); if (peek() === 'i' || peek() === 'j') { next(); v = cx(0, v.re); } return v; }
+    if (t === '(') { const v = expr(); if (next() !== ')') throw 0; return v; }
+    const n = t.toLowerCase();
+    if (n === 'i' || n === 'j') return cx(0, 1);
+    if (n === 'pi') return cx(Math.PI);
+    if (FN[n]) { if (next() !== '(') throw 0; const v = expr(); if (next() !== ')') throw 0; return FN[n](v); }
+    throw 0;
+  }
+  function power() { let b = atom(); if (peek() === '^') { next(); b = cpow(b, unary()); } return b; }
+  function unary() { if (peek() === '-') { next(); return cmul(cx(-1), unary()); } if (peek() === '+') { next(); return unary(); } return power(); }
+  function term() {
+    let v = unary();
+    for (;;) { const t = peek(); if (t === '*') { next(); v = cmul(v, unary()); } else if (t === '/') { next(); v = cdiv(v, unary()); } else if (atomStart(t)) v = cmul(v, power()); else return v; }
+  }
+  function expr() { let v = term(); for (;;) { const t = peek(); if (t === '+') { next(); v = cadd(v, term()); } else if (t === '-') { next(); v = csub(v, term()); } else return v; } }
+  const v = expr(); if (p !== toks.length) throw 0; return v;
+}
+function parseAnswer(str, kind) {
+  let s = str.trim().replace(/[−]/g, '-').replace(/√/g, 'sqrt').replace(/π/g, 'pi');
+  if (kind === 'num') { if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.'); return [[evalExpr(s)]]; }
+  s = s.replace(/^\[|\]'?$/g, '').trim();
+  s = s.replace(/\s*([+\-*\/^])\s+/g, '$1').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+  return s.split(/;|\n/).map(r => r.trim()).filter(Boolean).map(r => r.split(/[\s,]+/).filter(Boolean).map(evalExpr));
+}
+const toC = v => Array.isArray(v) ? cx(v[0], v[1]) : cx(v);
+function expected(c) {
+  if (c.k === 'num') return [toC(c.a)];
+  if (c.k === 'vec') return c.a.map(toC);
+  return c.a.map(row => row.map(toC));
+}
+function close(u, e, tol) { const d = cabs(csub(u, e)); return d <= Math.max(tol || 6e-4, 6e-4 * cabs(e)); }
+function checkCalc(c, str) {
+  let rows; try { rows = parseAnswer(str, c.k); } catch (e) { return null; }
+  const exp = expected(c);
+  if (c.k === 'num') return rows.length === 1 && rows[0].length === 1 && close(rows[0][0], exp[0], c.tol);
+  if (c.k === 'vec') {
+    const u = rows.length === 1 ? rows[0] : rows.map(r => r.length === 1 ? r[0] : null);
+    if (u.some(x => x === null) || u.length !== exp.length) return false;
+    if (!c.set) return u.every((x, i) => close(x, exp[i], c.tol));
+    const left = exp.slice();
+    return u.every(x => { const j = left.findIndex(e => close(x, e, c.tol)); if (j < 0) return false; left.splice(j, 1); return true; });
+  }
+  if (rows.length !== exp.length) return false;
+  return rows.every((r, i) => r.length === exp[i].length && r.every((x, j) => close(x, exp[i][j], c.tol)));
+}
+function fmtC(z) {
+  const f = v => { const r = Math.round(v * 1e4) / 1e4; return String(r); };
+  if (Math.abs(z.im) < 1e-10) return f(z.re);
+  if (Math.abs(z.re) < 1e-10) return f(z.im) + 'i';
+  return f(z.re) + (z.im < 0 ? ' − ' : ' + ') + f(Math.abs(z.im)) + 'i';
+}
+function fmtExpected(c) {
+  const e = expected(c);
+  if (c.k === 'num') return fmtC(e[0]);
+  if (c.k === 'vec') return '[' + e.map(fmtC).join('; ') + ']';
+  return '[' + e.map(r => r.map(fmtC).join(' ')).join('; ') + ']';
+}
+
+/* ================= Hilfen ================= */
+let toastT;
+function toast(html) { const t = $('#toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1400); }
+function renderMath(el) {
+  if (window.renderMathInElement) { try { renderMathInElement(el, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false, strict: false }); } catch (e) {} }
+}
+window.__katexReady = () => document.querySelectorAll('.tx').forEach(renderMath);
+const inlineCode = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+function taskHTML(r, open) {
+  const paras = (r.task || []).map(p => p.startsWith('|') ? tableHTML(p) : p.includes('[BILD]') ? '' : `<p>${esc(p)}</p>`).join('');
+  const th = r.theory && r.theory.length ? `<details><summary class="mut">Lösungsweg von Hand</summary><div class="tx">${r.theory.map(p => p.startsWith('|') ? tableHTML(p) : p.includes('[BILD]') ? '' : `<p>${esc(p)}</p>`).join('')}</div></details>` : '';
+  const img = r.img ? `<img src="img/${r.img}" alt="Abbildung zur Aufgabe" loading="lazy">` : '';
+  const note = r.note ? `<div class="note">${esc(r.note)}</div>` : '';
+  return `<details class="task" ${open ? 'open' : ''}><summary>${esc(r.t)}</summary><div class="tx">${paras}${img}${note}${th}</div></details>`;
+}
+function tableHTML(p) { return '<table>' + p.split('\n').map(l => '<tr>' + l.replace(/^\||\|$/g, '').split('|').map(c => `<td>${esc(c.trim())}</td>`).join('') + '</tr>').join('') + '</table>'; }
+
+/* ================= Startseite ================= */
+function header() {
+  const lv = level(S.xp); const t = today(), y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const tx = S.lastDay === t ? S.todayXP : 0, sk = (S.lastDay === t || S.lastDay === y) ? S.streak : 0;
+  return `<header class="top"><div class="wrap">
+    <div class="brand"><h1><span class="prompt">&gt;&gt;</span>MATLAB-Trainer<small>Mathe 1 · Wirtschaftsmathematik · alle Übungen, Klausuren und die Formelsammlung</small></h1>
+      <nav class="toplinks"><a href="../">Dashboard</a><button data-go="lex">Befehle</button><button data-go="settings">Einstellungen</button></nav></div>
+    <div class="lvl"><div class="badge">${lv.L}</div><div class="name">${esc(lv.title)}</div>
+      <div class="bar" aria-label="Fortschritt bis Level ${lv.L + 1}"><i style="width:${Math.round(lv.p * 100)}%"></i></div>
+      <div class="meta"><span>${S.xp} XP · noch ${lv.rest} bis Level ${lv.L + 1}</span><span>Heute ${tx} / ${GOAL} XP${tx >= GOAL ? ' · Tagesziel geschafft' : ''}</span><span>Serie: ${sk} ${sk === 1 ? 'Tag' : 'Tage'}</span></div></div>
+  </div></header>`;
+}
+function dueIds() { const t = now(); return Object.keys(S.cards).filter(id => S.cards[id].d <= t && validId(id)); }
+function validId(id) { if (id.includes('#')) { const [r, i] = id.split('#'); return RX[r] && RX[r].steps[+i] && asked(RX[r], RX[r].steps[+i]); } return QX[id] || CX[id] || LX[id]; }
+function nextRecipe() {
+  for (const w of D.worlds) for (const r of recipesOf(w.id)) if (!S.medals[r.id]) return r;
+  return null;
+}
+function home() {
+  const due = dueIds().length, nr = nextRecipe();
+  const all = D.worlds.map(w => worldCards(w.id)).flat();
+  app.innerHTML = header() + `<div class="wrap">
+    <div class="go">
+      <button class="tile hero" data-go="review"><b>${due ? 'Wiederholen' : 'Gemischte Runde'}</b><span>${due ? due + ' fällige Karten aus allen Welten' : 'Nichts fällig: 15 Karten aus deinen Welten'}</span></button>
+      ${nr ? `<button class="tile" data-run="${nr.id}"><b>Weiter lernen</b><span>${esc(nr.t)}</span></button>` : ''}
+      <button class="tile" data-go="arena"><b>Klausur-Arena</b><span>4 echte Klausuren mit Punkten und Timer</span></button>
+      <button class="tile" data-go="blitz"><b>Blitzrunde</b><span>60 Sekunden Befehle und Theorie · Rekord ${S.best.blitz}</span></button>
+    </div>
+    <div class="stats"><span><b>${Math.round(mastery(all) * 100)} %</b>gesamt gemeistert</span><span><b>${all.filter(known).length}</b>von ${all.length} Karten sitzen</span><span><b>${Object.keys(S.medals).length}</b>von ${D.recipes.length} Aufgaben geschafft</span></div>
+    <div class="sec"><h2>Welten</h2><span class="mut">In der Reihenfolge der Vorlesung. Eine Karte sitzt, wenn du sie 3× hintereinander richtig hast.</span></div>
+    <ol class="path">${D.worlds.map((w, i) => { const m = mastery(worldCards(w.id)); return `<li class="${m >= .999 ? 'done' : ''}"><button data-world="${w.id}"><span class="nr">${i + 1}</span><span class="t"><b>${esc(w.t)}</b><span>${esc(w.d)}</span></span><span class="meter">${Math.round(m * 100)} % <span class="bar"><i style="width:${m * 100}%"></i></span></span></button></li>`; }).join('')}</ol>
+    <p class="mut" style="margin:28px 0 40px;font-size:14px">Dein Fortschritt wird nur in diesem Browser gespeichert. Unter Einstellungen kannst du ihn sichern und auf einem anderen Gerät laden.</p>
+  </div>`;
+}
+
+/* ================= Welt ================= */
+function world(wid) {
+  const w = WX[wid], rs = recipesOf(wid);
+  const q = D.quiz.filter(x => x.w === wid).length, c = D.calc.filter(x => x.w === wid).length, l = D.lex.filter(x => x.w === wid).length;
+  const m = mastery(worldCards(wid));
+  app.innerHTML = `<div class="wrap"><div class="whead"><button class="back" data-go="home">← Übersicht</button><h2>${esc(w.t)}</h2><span class="mut">${esc(w.d)} · ${Math.round(m * 100)} % gemeistert</span></div>
+    <div class="go">
+      <button class="tile" data-mode="quiz" data-w="${wid}"><b>Quiz</b><span>${q} Theorie- und Code-Fragen</span></button>
+      <button class="tile" data-mode="lexq" data-w="${wid}"><b>Befehle</b><span>${l} Befehle: Was macht was?</span></button>
+      ${c ? `<button class="tile" data-mode="calc" data-w="${wid}"><b>Rechnen</b><span>${c} Ergebnisse vorhersagen</span></button>` : ''}
+      ${rs.length ? `<button class="tile" data-mode="mixw" data-w="${wid}"><b>Wiederholen</b><span>Fehler und schwache Zeilen dieser Welt</span></button>` : ''}
+    </div>
+    ${rs.length ? `<div class="sec"><h2>Aufgaben</h2><span class="mut">Zeile: ganze Zeile tippen · Lücke: nur den Befehl · Puzzle: Zeilen ordnen</span></div>` : '<p class="mut">Zu dieser Welt gibt es keine Code-Aufgaben, nur Theorie.</p>'}
+    <div class="list">${rs.map(r => { const md = S.medals[r.id], n = askedIdx(r).length; return `<div class="item"><div class="t"><b>${esc(r.t)}${r.exam ? '<span class="chip exam">Klausur</span>' : ''}${md ? `<span class="chip ${md}">${md[0].toUpperCase() + md.slice(1)}</span>` : ''}</b><span>${esc(r.src)} · ${n} Zeilen · ${Math.round(recMastery(r) * 100)} % sitzen</span></div>
+      <div class="acts"><button class="btn sm pri" data-run="${r.id}">Zeile</button><button class="btn sm" data-run="${r.id}" data-gap="1">Lücke</button><button class="btn sm" data-puzzle="${r.id}">Puzzle</button></div></div>`; }).join('')}</div>
+    <div style="height:60px"></div></div>`;
+}
+
+/* ================= Sessions ================= */
+let SES = null, TIMER = null;
+function start(items, o = {}) {
+  clearInterval(TIMER);
+  if (!items.length) { toast('Hier gibt es gerade nichts zu üben'); return; }
+  SES = { items, i: 0, o, ok: 0, bad: 0, combo: 0, best: 0, xp: 0, wrong: [], done: {}, state: null, pts: 0, max: 0, byTask: {}, t0: now() };
+  if (o.timer) { SES.end = now() + o.timer * 1000; TIMER = setInterval(tick, 1000); }
+  window.scrollTo(0, 0); render();
+}
+function tick() {
+  const el = $('#clock'); if (!SES || !SES.end) return;
+  const left = Math.max(0, SES.end - now());
+  if (el) el.textContent = fmtTime(left);
+  if (!left) { clearInterval(TIMER); finish(); }
+}
+const fmtTime = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function bar() {
+  const it = SES.items[SES.i]; const n = SES.items.length;
+  const title = SES.o.title || (it && it.r ? RX[it.r].t : 'Training');
+  return `<div class="sbar"><div class="wrap"><button class="x" data-quit aria-label="Beenden">×</button>
+    <div class="prog"><small>${esc(title)}</small><div class="bar"><i style="width:${(SES.i / n) * 100}%"></i></div></div>
+    ${SES.end ? `<span class="k" id="clock">${fmtTime(SES.end - now())}</span>` : ''}
+    ${SES.o.exam ? `<span class="k">${fmtP(SES.pts)} P</span>` : `<span class="k combo">${SES.combo >= 3 ? 'Kombo ' + SES.combo : ''}</span><span class="k">${SES.i + 1}/${n}</span>`}
+  </div></div>`;
+}
+const fmtP = p => (Math.round(p * 10) / 10).toString().replace('.', ',');
+function render() {
+  if (SES.i >= SES.items.length) return finish();
+  const it = SES.items[SES.i];
+  const body = it.t === 'step' ? stepView(it) : it.t === 'calc' ? calcView(it) : it.t === 'puzzle' ? puzzleView(it) : mcView(it);
+  app.innerHTML = bar() + `<div class="wrap sbody">${body}</div>`;
+  app.querySelectorAll('.tx').forEach(renderMath);
+  const td = $('details.task');
+  if (td && it.r) { SES.open = SES.open || {}; if (SES.open[it.r] !== undefined) td.open = SES.open[it.r]; td.querySelector('summary').addEventListener('click', () => { SES.open[it.r] = !td.open; }); }
+  const inp = $('#inp'); if (inp) { inp.focus({ preventScroll: true }); autosize(inp); }
+  const ctx = $('.ctx'); if (ctx) ctx.scrollTop = ctx.scrollHeight;
+  const cur = $('.cur'); if (cur && it.t === 'step') cur.scrollIntoView({ block: 'nearest' });
+}
+function autosize(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; }
+function award(ok, base) {
+  if (ok) { SES.ok++; SES.combo++; SES.best = Math.max(SES.best, SES.combo); const mult = 1 + Math.min(2, Math.floor(SES.combo / 5) * .5); const x = Math.round(base * mult); SES.xp += x; addXP(x); return x; }
+  SES.bad++; SES.combo = 0; return 0;
+}
+function next() { SES.i++; SES.state = null; render(); }
+
+/* ---------- Code-Zeile */
+function contextLines(r, i, full) {
+  const from = full ? (SES.o.from ?? 0) : Math.max(0, i - 6);
+  let html = '', ln = 0;
+  for (let j = 0; j < i; j++) {
+    const s = r.steps[j];
+    const lines = s.a.split('\n'); ln += (s.p && !s.c ? 1 : 0) + lines.length;
+    if (j < from) continue;
+    const st = SES.done[r.id + '#' + j];
+    const cls = !asked(r, s) ? 'given' : st === 'ok' ? 'ok' : st === 'bad' ? 'bad' : '';
+    if (s.p && !s.c) html += `<div class="ln cm"><span class="g">${ln - lines.length}</span><span class="c">% ${esc(s.p)}${s.pts ? ` [${s.pts} ${s.pts === 1 ? 'Punkt' : 'Punkte'}]` : ''}</span></div>`;
+    lines.forEach((l, k) => html += `<div class="ln ${cls}"><span class="g">${ln - lines.length + k + 1}</span><span class="c">${hl(l)}</span></div>`);
+  }
+  return { html, ln };
+}
+function stepView(it) {
+  const r = RX[it.r], s = r.steps[it.i], full = !!SES.o.full;
+  const { html, ln } = contextLines(r, it.i, full || SES.o.exam);
+  const gap = it.mode === 'gap' ? makeGap(r, it.i) : null;
+  const st = SES.state || {};
+  let promptLine = '';
+  if (s.p && !s.c) promptLine = `% ${s.p}${s.pts ? ` [${s.pts} ${s.pts === 1 ? 'Punkt' : 'Punkte'}]` : ''}`;
+  else if (s.p && s.c) promptLine = full || SES.o.exam ? '% … nächste Zeile zum selben Kommentar' : `% ${s.p} (Fortsetzung)`;
+  else promptLine = '% nächste Zeile';
+  const nr = ln + (s.p && !s.c ? 2 : 1);
+  const multi = s.k === 'scaf' || s.a.includes('\n');
+  const showFix = st.phase === 'fix';
+  const gapTpl = gap ? `<div class="mono" style="margin-bottom:6px;white-space:pre-wrap">${esc(gap.pre)}<span class="blank">____</span>${esc(gap.post)}</div>` : '';
+  let fb = '';
+  if (st.phase === 'fix' || st.phase === 'shown') {
+    const ans = gap ? gap.ans : s.a;
+    fb = `<div class="fb bad pop"><span class="lab">${st.phase === 'shown' ? 'Lösung' : 'Nicht ganz.'}</span>${st.user ? `<pre>Deine Eingabe: ${esc(st.user)}</pre>` : ''}<pre>Richtig: ${st.user && !multi ? diffMark(st.user, ans) : esc(ans)}</pre>${s.n ? `<div class="mut" style="margin-top:6px">Kommentar im Original: ${esc(s.n)}</div>` : ''}${SES.o.exam ? '' : `<div style="margin-top:6px">Tippe die richtige Zeile einmal ab, dann geht es weiter.</div>`}</div>`;
+  }
+  if (st.phase === 'hint') {
+    const fns = [...new Set((s.a.match(/\b[A-Za-z_]\w*(?=\s*\()/g) || []).filter(f => LEXNAMES.has(f)))];
+    fb = `<div class="fb ok"><span class="lab">Tipp:</span> ${fns.length ? 'Du brauchst ' + fns.map(f => `<code>${esc(f)}</code>`).join(', ') + '.' : 'Die Zeile beginnt mit <code>' + esc(s.a.slice(0, Math.max(3, Math.ceil(s.a.length / 4)))) + '</code>.'} ${s.a.includes('\n') ? 'Mehrere Zeilen, Reihenfolge egal.' : ''}</div>`;
+  }
+  return `${taskHTML(r, true)}
+  <div class="script">
+    <div class="ctx">${html}</div>
+    <div class="ln cm"><span class="g">${s.p && !s.c ? nr - 1 : ''}</span><span class="c">${esc(promptLine)}</span></div>
+    <div class="ln cur"><span class="g">${nr}</span><span class="c">${gapTpl}<textarea id="inp" class="inp ${showFix ? 'wrong' : ''}" rows="${multi ? 3 : 1}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="${showFix ? 'richtige Zeile abtippen' : gap ? 'fehlenden Teil eintippen' : multi ? 'mehrere Zeilen, Umschalt+Enter für neue Zeile' : 'MATLAB-Zeile tippen, Enter prüft'}" aria-label="Deine MATLAB-Zeile"></textarea></span></div>
+  </div>
+  <div class="syms">${['(', ')', '[', ']', "'", ';', '=', '.', '*', '^', ':', ',', '/', '_', '\\', '~', '&', '|'].map(c => `<button data-sym="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  ${fb}
+  <div class="ctrl">
+    <button class="btn pri" data-check>Prüfen</button>
+    ${showFix && !SES.o.exam ? `<button class="btn" data-override>War doch richtig</button><button class="btn ghost" data-skip>Weiter ohne Abtippen</button>` : ''}
+    ${!showFix && !SES.o.exam && st.phase !== 'shown' ? `<button class="btn" data-hint>Tipp</button><button class="btn ghost" data-show>Lösung zeigen</button>` : ''}
+    ${SES.o.exam && !showFix ? `<button class="btn ghost" data-show>Weiß ich nicht</button>` : ''}
+    ${SES.o.exam && showFix ? `<button class="btn" data-skip>Weiter</button>` : ''}
+  </div>`;
+}
+function checkStep(user) {
+  const it = SES.items[SES.i], r = RX[it.r], s = r.steps[it.i];
+  const gap = it.mode === 'gap' ? makeGap(r, it.i) : null;
+  const ok = gap ? normLine(user) === normLine(gap.ans) : sameCode(user, s.a, s.k);
+  const st = SES.state || {};
+  const id = stepId(r, it.i);
+  if (st.phase === 'fix' || st.phase === 'shown') {
+    if (ok) { next(); } else { $('#inp').classList.add('wrong'); toast('Noch nicht identisch'); }
+    return;
+  }
+  if (!user.trim()) return;
+  if (ok) {
+    const first = !st.hinted;
+    grade(id, first); SES.done[id] = first ? 'ok' : 'bad';
+    if (SES.o.exam) { const p = SES.o.pts[id] || 0; SES.pts += p; addTask(it.r, p); }
+    const x = award(first, gap ? 5 : 10);
+    if (!first) SES.wrong.push(it);
+    toast(first ? `<span class="xpf">+${x} XP</span>${SES.combo >= 5 && SES.combo % 5 === 0 ? ' · Kombo ' + SES.combo : ''}` : 'Richtig, mit Tipp');
+    next();
+  } else {
+    grade(id, false); SES.done[id] = 'bad'; award(false); SES.wrong.push(it);
+    if (SES.o.exam) addTask(it.r, 0);
+    SES.state = { phase: 'fix', user };
+    render();
+  }
+}
+function addTask(rid, p) { const t = SES.byTask[rid] || (SES.byTask[rid] = { p: 0 }); t.p += p; }
+
+/* ---------- Multiple Choice (Quiz, Befehle) */
+function mcData(it) {
+  if (it.t === 'quiz') { const q = QX[it.id]; return { q: q.q, opts: q.o, right: 0, e: q.e, src: q.src, mono: /MATLAB|Befehl|liefert|schreibt|=/.test(q.q) && q.o.every(o => o.length < 60 && /[()=;]/.test(o)) }; }
+  const l = LX[it.id];
+  const pool = D.lex.filter(x => x.id !== l.id && x.n !== l.n);
+  const same = shuffle(pool.filter(x => x.w === l.w)), other = shuffle(pool.filter(x => x.w !== l.w));
+  const dis = same.concat(other).slice(0, 3);
+  if (it.dir === 'name') return { q: `Welcher Befehl passt? ${l.d}`, opts: [l.n].concat(dis.map(x => x.n)), right: 0, e: 'So sieht der Befehl im Skript aus:', mono: true, code: l.s };
+  return { q: `Was macht <code>${esc(l.s.split('\n')[0])}</code>?`, html: true, opts: [l.d].concat(dis.map(x => x.d)), right: 0, e: '' };
+}
+function mcView(it) {
+  const d = mcData(it);
+  if (!SES.state) SES.state = { order: shuffle(d.opts.map((_, i) => i)) };
+  const st = SES.state;
+  const answered = st.picked !== undefined;
+  return `${d.src ? `<div class="src">${esc(d.src)}</div>` : ''}<p class="q">${d.html ? d.q : inlineCode(d.q)}</p>
+  <div class="opts">${st.order.map((oi, k) => `<button class="opt ${d.mono ? 'mono-o' : ''} ${answered ? (oi === d.right ? 'right' : oi === st.picked ? 'wrong' : '') : ''}" data-opt="${oi}" ${answered ? 'disabled' : ''}><kbd>${k + 1}</kbd><span>${esc(d.opts[oi])}</span></button>`).join('')}</div>
+  ${answered && !SES.o.blitz ? `<div class="fb ${st.picked === d.right ? 'ok' : 'bad'}"><span class="lab">${st.picked === d.right ? 'Richtig.' : 'Falsch.'}</span> ${inlineCode(d.e || '')}${d.code ? `<pre>${esc(d.code)}</pre>` : ''}</div><div class="ctrl"><button class="btn pri" data-next>Weiter</button></div>` : ''}`;
+}
+function pickOpt(oi) {
+  const it = SES.items[SES.i], d = mcData(it);
+  if (SES.state.picked !== undefined) return;
+  SES.state.picked = oi; const ok = oi === d.right;
+  grade(it.id, ok); const x = award(ok, SES.o.blitz ? 4 : 6);
+  if (!ok) SES.wrong.push(it);
+  if (SES.o.blitz) { toast(ok ? `<span class="xpf">+${x}</span>` : 'Falsch'); setTimeout(() => { if (SES && !SES.finished && SES.items[SES.i] === it) next(); }, ok ? 250 : 900); render(); return; }
+  if (ok) toast(`<span class="xpf">+${x} XP</span>`);
+  render();
+}
+
+/* ---------- Rechnen */
+function calcView(it) {
+  const c = CX[it.id], st = SES.state || {};
+  const hint = c.k === 'num' ? 'Zahl, Bruch oder Ausdruck wie sqrt(2)/2, -1+2i (3 Nachkommastellen reichen)' : c.k === 'vec' ? 'Vektor wie [1; -2; 0.5]' + (c.set ? ', Reihenfolge egal' : '') : 'Matrix wie [0.5 0; 0.25 1]';
+  return `<div class="src">${esc(c.src)} · Ergebnis vorhersagen</div><p class="q">${esc(c.q)}</p>
+  ${c.img ? `<img src="img/${c.img}" alt="Abbildung" style="max-width:100%;border-radius:8px;border:1px solid var(--line);background:#fff;margin-bottom:12px">` : ''}
+  <textarea id="inp" class="inp" rows="${c.k === 'mat' ? 3 : 1}" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="${hint}" aria-label="Deine Antwort" ${st.res !== undefined ? 'disabled' : ''}>${st.user ? esc(st.user) : ''}</textarea>
+  <div class="syms">${['[', ']', ';', '-', '/', '.', 'sqrt(', 'i', '^', '(', ')'].map(x => `<button data-sym="${x}">${x}</button>`).join('')}</div>
+  ${st.err ? `<div class="fb bad">${esc(st.err)}</div>` : ''}
+  ${st.res !== undefined ? `<div class="fb ${st.res ? 'ok' : 'bad'}"><span class="lab">${st.res ? 'Richtig.' : 'Falsch.'}</span> Erwartet: <code>${esc(fmtExpected(c))}</code><div style="margin-top:4px">${esc(c.e)}</div></div><div class="ctrl"><button class="btn pri" data-next>Weiter</button>${!st.res ? '<button class="btn" data-calcoverride>War doch richtig</button>' : ''}</div>` : `<div class="ctrl"><button class="btn pri" data-check>Prüfen</button><button class="btn ghost" data-calcshow>Weiß ich nicht</button></div>`}`;
+}
+function checkCalcIt(user, giveUp) {
+  const it = SES.items[SES.i], c = CX[it.id];
+  if (giveUp) { SES.state = { res: false, user: '' }; grade(c.id, false); award(false); SES.wrong.push(it); return render(); }
+  if (!user.trim()) return;
+  const r = checkCalc(c, user);
+  if (r === null) { SES.state = { err: 'Das kann ich nicht lesen. Nutze Punkt als Dezimaltrenner und Schreibweisen wie sqrt(3)/2, 1/4, -1+2i, [1; 2].' }; render(); $('#inp').value = user; return; }
+  SES.state = { res: r, user }; grade(c.id, r); const x = award(r, 8); if (!r) SES.wrong.push(it); else toast(`<span class="xpf">+${x} XP</span>`);
+  render();
+}
+
+/* ---------- Puzzle */
+function puzzleItems(r) {
+  const idx = askedIdx(r).filter(i => r.steps[i].k === 'code' && !r.steps[i].a.includes('\n'));
+  const out = [];
+  for (let k = 0; k + 4 <= idx.length; k += 6) out.push({ t: 'puzzle', r: r.id, idx: idx.slice(k, k + 6) });
+  return out.filter(p => new Set(p.idx.map(i => normLine(r.steps[i].a))).size === p.idx.length);
+}
+function puzzleView(it) {
+  const r = RX[it.r];
+  if (!SES.state) SES.state = { pool: shuffle(it.idx), seq: [] };
+  const st = SES.state, done = st.res !== undefined;
+  const line = i => esc(r.steps[i].a);
+  return `${taskHTML(r, false)}<p class="q">Bring die Zeilen in die richtige Reihenfolge. Tippe sie nacheinander an.</p>
+  <div class="pz"><div class="pzarea" aria-label="Deine Reihenfolge">${st.seq.map((i, k) => `<button class="pzl ${done ? (i === it.idx[k] || normLine(r.steps[i].a) === normLine(r.steps[it.idx[k]].a) ? 'right' : 'wrong') : ''}" data-unpz="${k}" ${done ? 'disabled' : ''}>${line(i)}</button>`).join('') || '<span class="mut" style="padding:8px">Hier entsteht dein Skript</span>'}</div>
+  ${st.pool.filter(i => !st.seq.includes(i)).map(i => `<button class="pzl" data-pz="${i}" ${done ? 'disabled' : ''}>${line(i)}</button>`).join('')}</div>
+  ${done ? `<div class="fb ${st.res ? 'ok' : 'bad'}"><span class="lab">${st.res ? 'Richtige Reihenfolge.' : 'Richtige Reihenfolge:'}</span>${st.res ? '' : `<pre>${it.idx.map((i, k) => `${k + 1}. ` + esc(r.steps[i].a)).join('\n')}</pre>`}</div><div class="ctrl"><button class="btn pri" data-next>Weiter</button>${st.res ? '' : '<button class="btn" data-pzoverride>War auch richtig</button>'}</div>`
+    : `<div class="ctrl"><button class="btn pri" data-pzcheck ${st.seq.length < it.idx.length ? 'disabled' : ''}>Prüfen</button><button class="btn ghost" data-pzreset>Zurücksetzen</button></div>`}`;
+}
+function checkPuzzle() {
+  const it = SES.items[SES.i], r = RX[it.r], st = SES.state;
+  const ok = st.seq.every((i, k) => normLine(r.steps[i].a) === normLine(r.steps[it.idx[k]].a));
+  st.res = ok; const x = award(ok, 15); if (!ok) SES.wrong.push(it); else toast(`<span class="xpf">+${x} XP</span>`);
+  render();
+}
+
+/* ---------- Ende */
+function finish() {
+  clearInterval(TIMER);
+  const s = SES, o = s.o; if (!s) return home();
+  let medal = '';
+  if (o.recipe) {
+    const errs = new Set(s.wrong.filter(w => w.t === 'step').map(w => w.i)).size;
+    medal = errs === 0 ? 'gold' : errs <= 2 ? 'silber' : 'bronze';
+    const prev = S.medals[o.recipe]; if (!prev || MED[medal] > MED[prev]) S.medals[o.recipe] = medal;
+    if (medal === 'gold') addXP(25);
+  }
+  if (o.blitz) { if (s.xp > S.best.blitz) S.best.blitz = s.xp; }
+  if (o.exam) { const pct = s.max ? Math.round(s.pts / o.max * 100) : 0; const pr = S.exams[o.examId]; if (pr === undefined || pct > pr) S.exams[o.examId] = pct; }
+  save();
+  const total = s.ok + s.bad;
+  const rec = o.recipe ? RX[o.recipe] : null;
+  const sib = rec ? recipesOf(rec.w) : []; const nx = rec ? sib[sib.indexOf(rec) + 1] : null;
+  let examTable = '';
+  if (o.exam) examTable = `<table class="sumt"><tr><th>Aufgabe</th><th style="text-align:right">Punkte</th></tr>${o.tasks.map(rid => `<tr><td>${esc(RX[rid].t)}</td><td class="n">${fmtP((s.byTask[rid] || { p: 0 }).p)} / ${fmtP(o.taskMax[rid])}</td></tr>`).join('')}</table>`;
+  app.innerHTML = `<div class="wrap"><div class="end">
+    <button class="back" data-go="${o.back || 'home'}">← Zurück</button>
+    ${o.exam ? `<h2>${esc(o.title)}</h2><div class="big">${fmtP(s.pts)} / ${fmtP(o.max)} Punkte</div><p class="mut">${Math.round(s.pts / o.max * 100)} % · Zeit ${fmtTime(now() - s.t0)} · nur Zeilen mit Punkten zählen, wie in der Klausur.</p>${examTable}`
+      : o.blitz ? `<h2>Blitzrunde vorbei</h2><div class="big">${s.xp} Punkte</div><p class="mut">${s.ok} richtig, ${s.bad} falsch · beste Kombo ${s.best} · Rekord ${S.best.blitz}</p>`
+      : `<div class="row">${medal ? `<span class="medal ${medal}">${medal[0].toUpperCase() + medal.slice(1)}</span>` : ''}<div><h2>${rec ? esc(rec.t) : 'Runde geschafft'}</h2><p class="mut" style="margin:6px 0 0">${s.ok} von ${total} beim ersten Versuch richtig · beste Kombo ${s.best} · +${s.xp + (medal === 'gold' ? 25 : 0)} XP</p></div></div>`}
+    <div class="row">
+      ${s.wrong.length ? `<button class="btn pri" data-again>Fehler nochmal (${s.wrong.length})</button>` : ''}
+      ${o.recipe ? `<button class="btn" data-run="${o.recipe}" ${o.gap ? 'data-gap="1"' : ''}>Ganze Aufgabe nochmal</button>` : ''}
+      ${nx ? `<button class="btn" data-run="${nx.id}">Nächste: ${esc(nx.t.length > 40 ? nx.t.slice(0, 40) + '…' : nx.t)}</button>` : ''}
+      ${o.blitz ? '<button class="btn pri" data-go="blitz">Nochmal</button>' : ''}
+    </div></div></div>`;
+  SES.finished = true;
+}
+
+/* ================= Startfunktionen ================= */
+function runRecipe(rid, gap) {
+  const r = RX[rid];
+  start(askedIdx(r).map(i => ({ t: 'step', r: rid, i, mode: gap ? 'gap' : 'line' })), { full: true, recipe: rid, gap, back: 'w:' + r.w, title: r.t });
+}
+function runPuzzle(rid) {
+  const ps = puzzleItems(RX[rid]);
+  if (!ps.length) return toast('Zu wenige Zeilen für ein Puzzle');
+  start(ps, { back: 'w:' + RX[rid].w, title: 'Puzzle · ' + RX[rid].t });
+}
+function byWeak(ids) { return ids.map(id => ({ id, c: S.cards[id] })).sort((a, b) => (a.c ? a.c.s - (a.c.w ? 1 : 0) : -.5) - (b.c ? b.c.s - (b.c.w ? 1 : 0) : -.5) || Math.random() - .5).map(x => x.id); }
+function itemFor(id) {
+  if (id.includes('#')) { const [r, i] = id.split('#'); return { t: 'step', r, i: +i, mode: 'line' }; }
+  if (QX[id]) return { t: 'quiz', id }; if (CX[id]) return { t: 'calc', id };
+  return { t: 'lex', id, dir: Math.random() < .5 ? 'name' : 'desc' };
+}
+function runMode(mode, wid) {
+  if (mode === 'quiz') return start(byWeak(D.quiz.filter(q => q.w === wid).map(q => q.id)).slice(0, 10).map(id => ({ t: 'quiz', id })), { back: 'w:' + wid, title: 'Quiz · ' + WX[wid].t });
+  if (mode === 'lexq') return start(byWeak(D.lex.filter(q => q.w === wid).map(q => q.id)).slice(0, 10).map(itemFor), { back: 'w:' + wid, title: 'Befehle · ' + WX[wid].t });
+  if (mode === 'calc') return start(byWeak(D.calc.filter(q => q.w === wid).map(q => q.id)).slice(0, 8).map(id => ({ t: 'calc', id })), { back: 'w:' + wid, title: 'Rechnen · ' + WX[wid].t });
+  if (mode === 'mixw') {
+    const ids = worldCards(wid).filter(id => id.includes('#') && S.cards[id] && !known(id));
+    const pool = ids.length ? byWeak(ids).slice(0, 15) : byWeak(worldCards(wid).filter(id => id.includes('#'))).slice(0, 12);
+    return start(shuffle(pool).map(itemFor), { back: 'w:' + wid, title: 'Wiederholen · ' + WX[wid].t });
+  }
+}
+function runReview() {
+  const t = now();
+  let ids = dueIds().sort((a, b) => S.cards[a].d - S.cards[b].d).slice(0, 20);
+  if (ids.length < 15) {
+    const seenW = new Set(D.worlds.filter(w => worldCards(w.id).some(id => S.cards[id])).map(w => w.id));
+    if (!seenW.size) seenW.add('w1'), seenW.add('w2');
+    const fresh = D.quiz.concat(D.lex).concat(D.calc).filter(x => seenW.has(x.w) && !ids.includes(x.id) && !(S.cards[x.id] && S.cards[x.id].d > t)).map(x => x.id);
+    ids = ids.concat(byWeak(fresh).slice(0, 15 - ids.length));
+  }
+  start(shuffle(ids).map(itemFor), { title: 'Wiederholen' });
+}
+function runBlitz() {
+  const ids = shuffle(D.quiz.filter(q => q.o.every(o => o.length < 90)).map(q => q.id).concat(D.lex.map(l => l.id))).slice(0, 80);
+  start(ids.map(itemFor), { blitz: true, timer: 60, title: 'Blitzrunde' });
+}
+const EXAMS = [['k2501', 'Probeklausur WiSe 24/25'], ['k2502', 'Klausur WiSe 24/25'], ['k2507', 'Klausur SoSe 25'], ['k2602', 'Klausur WiSe 25/26']];
+function runExam(eid) {
+  let tasks;
+  if (eid === 'mix') tasks = [1, 2, 3, 4, 5, 6].map(n => pick(EXAMS, 1)[0][0] + '_A' + n);
+  else tasks = [1, 2, 3, 4, 5, 6].map(n => eid + '_A' + n);
+  const pts = {}, taskMax = {}; let max = 0, items = [];
+  tasks.forEach(rid => { const r = RX[rid], p = stepPoints(r); let m = 0; askedIdx(r).forEach(i => { pts[stepId(r, i)] = p[i]; m += p[i]; items.push({ t: 'step', r: rid, i, mode: 'line' }); }); taskMax[rid] = m; max += m; });
+  const name = eid === 'mix' ? 'Gemischte Klausur' : EXAMS.find(e => e[0] === eid)[1];
+  start(items, { exam: true, examId: eid, pts, max, taskMax, tasks, timer: 90 * 60, title: name, back: 'arena' });
+  SES.max = max;
+}
+function arena() {
+  app.innerHTML = `<div class="wrap"><div class="whead"><button class="back" data-go="home">← Übersicht</button><h2>Klausur-Arena</h2>
+    <span class="mut">Alle 6 Aufgaben am Stück, 90 Minuten. Keine Tipps. Punkte gibt es nur für die Zeilen, die in der Musterlösung Punkte haben. Plot-Beschriftungen und Ausgaben sind vorgegeben, wie in der Klausurvorlage.</span></div>
+    <div class="list">${EXAMS.concat([['mix', 'Gemischte Klausur']]).map(([id, n]) => `<div class="item"><div class="t"><b>${esc(n)}${S.exams[id] !== undefined ? `<span class="chip gold">Bestwert ${S.exams[id]} %</span>` : ''}</b><span>${id === 'mix' ? 'Jede Aufgabe aus einer zufälligen Klausur' : 'Summe · Funktion · Polynomdivision · Vektoren · Leontief · 2 Sektoren'}</span></div><div class="acts"><button class="btn sm pri" data-exam="${id}">Starten</button></div></div>`).join('')}</div>
+    <div class="sec"><h2>Einzelne Klausuraufgaben üben</h2></div>
+    <div class="list">${D.recipes.filter(r => r.exam).map(r => `<div class="item"><div class="t"><b>${esc(r.t)}${S.medals[r.id] ? `<span class="chip ${S.medals[r.id]}">${S.medals[r.id]}</span>` : ''}</b><span>${askedIdx(r).length} Zeilen</span></div><div class="acts"><button class="btn sm pri" data-run="${r.id}">Zeile</button><button class="btn sm" data-run="${r.id}" data-gap="1">Lücke</button><button class="btn sm" data-puzzle="${r.id}">Puzzle</button></div></div>`).join('')}</div><div style="height:60px"></div></div>`;
+}
+function lexView(q = '') {
+  const t = q.trim().toLowerCase();
+  const list = D.lex.filter(l => !t || (l.n + ' ' + l.s + ' ' + l.d).toLowerCase().includes(t));
+  app.innerHTML = `<div class="wrap"><div class="whead"><button class="back" data-go="home">← Übersicht</button><h2>Befehle</h2><span class="mut">${D.lex.length} Befehle aus Übung, Klausuren und Formelsammlung, sortiert nach Welt.</span></div>
+    <input class="lexs" id="lexs" type="search" placeholder="Suchen, z. B. Winkel, Kern, Summe" value="${esc(q)}" aria-label="Befehle durchsuchen">
+    <div>${list.map(l => `<div class="lex"><b>${esc(l.n === 'mldivide' ? 'A\\b (Backslash)' : l.n === 'elementwise' ? '.*  ./  .^' : l.n === 'colon' ? 'Start:Schritt:Ende' : l.n === 'transpose' ? "' (Transponieren)" : l.n === 'logic' ? '==  ~=  &&  ||  &  |' : l.n)}</b><span class="lexd">${esc(l.d)}</span><pre>${hl(l.s)}</pre><span class="mut" style="font-size:13px">${esc(WX[l.w].t)}</span></div>`).join('') || '<p class="mut">Kein Befehl gefunden. Versuch es mit einem anderen Wort.</p>'}</div><div style="height:60px"></div></div>`;
+  const s = $('#lexs'); s.focus(); s.setSelectionRange(s.value.length, s.value.length);
+  s.addEventListener('input', () => { clearTimeout(s._t); s._t = setTimeout(() => lexView(s.value), 150); });
+}
+function settings() {
+  const d = $('#dlg');
+  d.innerHTML = `<form method="dialog" class="set"><h2>Einstellungen</h2>
+    <label><input type="checkbox" id="setcos" ${S.set.cos ? 'checked' : ''}><span><b>Beschriftungen und Ausgaben selbst tippen</b><br><span class="mut">xlabel, title, legend, axis, disp, fprintf. Texte in Anführungszeichen dürfen dabei beliebig sein. Standard: aus, wie in der Klausurvorlage.</span></span></label>
+    <div><b>Fortschritt sichern</b><p class="mut" style="margin:4px 0 8px">Als Datei speichern und auf einem anderen Gerät wieder laden.</p>
+      <div class="row"><button type="button" class="btn sm" id="exp">Datei speichern</button><label class="btn sm" style="cursor:pointer">Datei laden<input type="file" id="imp" accept="application/json" hidden></label></div></div>
+    <div><button type="button" class="btn sm ghost" id="rst" style="color:var(--bad)">Fortschritt löschen</button></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn pri">Fertig</button></div></form>`;
+  d.showModal();
+  $('#setcos').onchange = e => { S.set.cos = e.target.checked; save(); };
+  $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'matlab-trainer-fortschritt.json'; a.click(); };
+  $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { S = Object.assign(def(), JSON.parse(t)); save(); d.close(); route(); toast('Fortschritt geladen'); } catch (er) { toast('Datei nicht lesbar'); } }); };
+  $('#rst').onclick = () => { if (confirm('Gesamten Fortschritt (XP, Karten, Medaillen) löschen? Das lässt sich nicht rückgängig machen.')) { S = def(); save(); d.close(); route(); } };
+  d.addEventListener('close', () => { if (!SES || SES.finished) route(); }, { once: true });
+}
+
+/* ================= Navigation & Ereignisse ================= */
+function go(where) {
+  if (where === 'settings') return settings();
+  if (where === 'review') return runReview();
+  if (where === 'blitz') return runBlitz();
+  SES = null; clearInterval(TIMER);
+  if (where.startsWith('w:')) where = 'world/' + where.slice(2);
+  const h = '#/' + (where === 'home' ? '' : where);
+  if (location.hash === h || (h === '#/' && !location.hash)) route(); else location.hash = h;
+}
+function route() {
+  SES = null; clearInterval(TIMER);
+  const h = location.hash.replace(/^#\/?/, '');
+  if (h.startsWith('world/') && WX[h.slice(6)]) world(h.slice(6));
+  else if (h === 'arena') arena();
+  else if (h === 'lex') lexView();
+  else home();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+app.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-go]'); if (!b) return;
+  const ds = b.dataset;
+  if (ds.go) return go(ds.go);
+  if (ds.world) return go('world/' + ds.world);
+  if (ds.run) return runRecipe(ds.run, !!ds.gap);
+  if (ds.puzzle) return runPuzzle(ds.puzzle);
+  if (ds.mode) return runMode(ds.mode, ds.w);
+  if (ds.exam) return runExam(ds.exam);
+  if (b.hasAttribute('data-quit')) { if (SES && SES.o.exam && SES.i < SES.items.length && !confirm('Klausur abbrechen? Die bisherigen Punkte werden ausgewertet.')) return; return finish(); }
+  if (b.hasAttribute('data-again')) { const w = SES.wrong.filter((x, i, a) => a.findIndex(y => JSON.stringify(y) === JSON.stringify(x)) === i); const o = { title: 'Fehler wiederholen', back: SES.o.back }; return start(shuffle(w), o); }
+  if (!SES) return;
+  if (ds.sym !== undefined) { const t = $('#inp'); if (!t || t.disabled) return; const p = t.selectionStart; t.value = t.value.slice(0, p) + ds.sym + t.value.slice(t.selectionEnd); t.focus(); t.setSelectionRange(p + ds.sym.length, p + ds.sym.length); autosize(t); return; }
+  if (b.hasAttribute('data-check')) { const it = SES.items[SES.i]; const v = $('#inp') ? $('#inp').value : ''; return it.t === 'calc' ? checkCalcIt(v) : checkStep(v); }
+  if (b.hasAttribute('data-hint')) { SES.state = { phase: 'hint', hinted: true }; const v = $('#inp').value; render(); $('#inp').value = v; return; }
+  if (b.hasAttribute('data-show')) { const it = SES.items[SES.i], r = RX[it.r], id = stepId(r, it.i); grade(id, false); SES.done[id] = 'bad'; award(false); SES.wrong.push(it); if (SES.o.exam) { addTask(it.r, 0); SES.state = { phase: 'fix' }; } else SES.state = { phase: 'shown' }; return render(); }
+  if (b.hasAttribute('data-skip')) return next();
+  if (b.hasAttribute('data-override')) { const it = SES.items[SES.i], r = RX[it.r], id = stepId(r, it.i); const c = card(id); c.s = Math.max(1, c.s); c.w = Math.max(0, c.w - 1); c.b = 1; c.d = now() + INT[1]; save(); SES.done[id] = 'ok'; SES.bad--; SES.wrong.pop(); award(true, 10); return next(); }
+  if (ds.opt !== undefined) return pickOpt(+ds.opt);
+  if (b.hasAttribute('data-next')) return next();
+  if (b.hasAttribute('data-calcshow')) return checkCalcIt('', true);
+  if (b.hasAttribute('data-calcoverride')) { const it = SES.items[SES.i]; grade(it.id, true); SES.bad--; SES.wrong.pop(); award(true, 8); return next(); }
+  if (ds.pz !== undefined) { SES.state.seq.push(+ds.pz); return render(); }
+  if (ds.unpz !== undefined) { SES.state.seq.splice(+ds.unpz, 1); return render(); }
+  if (b.hasAttribute('data-pzreset')) { SES.state.seq = []; return render(); }
+  if (b.hasAttribute('data-pzcheck')) return checkPuzzle();
+  if (b.hasAttribute('data-pzoverride')) { SES.bad--; SES.wrong.pop(); award(true, 15); return next(); }
+});
+document.addEventListener('keydown', e => {
+  if (!SES || SES.finished || $('#dlg').open) return;
+  const it = SES.items[SES.i]; if (!it) return;
+  const inp = $('#inp');
+  if (e.target === inp && e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (it.t === 'calc') { if (SES.state && SES.state.res !== undefined) return next(); return checkCalcIt(inp.value); }
+    if (SES.o.exam && SES.state && SES.state.phase === 'fix') return next();
+    return checkStep(inp.value);
+  }
+  if (e.target === inp) return;
+  if ((it.t === 'quiz' || it.t === 'lex') && SES.state) {
+    if (SES.state.picked === undefined && /^[1-4]$/.test(e.key)) { pickOpt(SES.state.order[+e.key - 1]); }
+    else if (SES.state.picked !== undefined && e.key === 'Enter') { e.preventDefault(); next(); }
+  } else if ((it.t === 'calc' || it.t === 'puzzle') && SES.state && SES.state.res !== undefined && e.key === 'Enter') { e.preventDefault(); next(); }
+});
+app.addEventListener('input', e => { if (e.target.id === 'inp') autosize(e.target); });
+route();
+</script>
+</body>
+</html>

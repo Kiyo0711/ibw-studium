@@ -25,6 +25,19 @@ Multiple-Choice-Quiz mit allen offiziellen Übungsfragen aus Vorlesung 1–6, de
 
 **Quiz öffnen:** https://kiyo0711.github.io/ibw-studium/klausurtrainer/
 
+## MATLAB-Trainer Mathe 1 (WiMa)
+
+Lernspiel für den MATLAB-Teil von Mathe 1. Enthält alle Beispiele und Aufgaben aus dem Übungs-LiveScript, die Probeklausur und die drei Klausuren (WiSe 24/25, SoSe 25, WiSe 25/26), die Newton-Funktion und die Formelsammlung, aufgeteilt in 14 Welten in der Reihenfolge der Vorlesung. Wo die Übungsdatei keine MATLAB-Lösung hatte (z. B. Aufgaben 1a–1d, 3b, 5, 6, 8, 13, 15, 16), sind Lösungen ergänzt und im Trainer gekennzeichnet.
+
+- **Zeile**: Du schreibst das Skript selbst, Zeile für Zeile. Der grüne Kommentar aus der Musterlösung sagt, was als Nächstes kommt. Falsche Zeilen musst du einmal richtig abtippen.
+- **Lücke**: Nur der fehlende Befehl, zum Einstieg.
+- **Puzzle**: Zeilen in die richtige Reihenfolge bringen.
+- **Quiz, Befehle, Rechnen**: Theorie aus der Formelsammlung, rund 100 MATLAB-Befehle und Ergebnisse vorhersagen (mit sympy nachgerechnet).
+- **Klausur-Arena**: Alle 6 Aufgaben einer Klausur in 90 Minuten, mit den Punkten aus der Musterlösung.
+- **Blitzrunde**, XP, Level, Tagesserie und Medaillen. Jede Karte kommt so lange wieder, bis sie 3× hintereinander sitzt.
+
+**Trainer öffnen:** https://kiyo0711.github.io/ibw-studium/matlab-trainer/
+
 ## Wo liegen meine Daten?
 
 Im Browser auf deinem Gerät, nicht in diesem Repository.
