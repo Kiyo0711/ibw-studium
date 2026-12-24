@@ -40,7 +40,7 @@ Lernspiel für den MATLAB-Teil von Mathe 1. Enthält alle Beispiele und Aufgaben
 
 ## BWL Lernsystem: Einführung in die internationale BWL
 
-Lernsystem zur Vorlesung im WS 2026/27 mit allen Kapiteln A bis G (von Claude aus den Folien erstellt): 46 Lektionen, 117 Karteikarten mit Wiederholungsplan, 151 Quizfragen, Zuordnungsübungen, 22 Rechner, ein Rechentrainer mit Zufallszahlen und eine Probeklausur mit Lösungswegen. Die Startseite ist ein 3D-Film zum Scrollen; er lässt sich überspringen oder ganz ausschalten. Der Fortschritt bleibt im Browser gespeichert.
+Lernsystem zur Vorlesung im WS 2026/27 mit allen Kapiteln A bis G (von Claude aus den Folien erstellt): 46 Lektionen, 117 Karteikarten mit Wiederholungsplan, 151 Quizfragen, Zuordnungsübungen, 22 Rechner, ein Rechentrainer mit Zufallszahlen und eine Probeklausur mit Lösungswegen. Zu jedem Kapitel gibt es ein vertontes Übersichtsvideo (2 bis 3 Minuten, computergenerierte Stimme, mit Untertiteln, Sprungmarken und Text zum Nachlesen). Die Startseite ist ein 3D-Film zum Scrollen; er lässt sich überspringen oder ganz ausschalten. Der Fortschritt bleibt im Browser gespeichert.
 
 **Lernsystem öffnen:** https://kiyo0711.github.io/ibw-studium/bwl-lernsystem/
 
